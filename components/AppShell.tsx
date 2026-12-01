@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation'
 import Topbar from './Topbar'
 import NavTabs from './NavTabs'
+import WednesdayCheckin from './briefing/WednesdayCheckin'
 
 const AUTH_PATHS = ['/login', '/signup']
 
@@ -23,6 +24,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <Topbar />
       <NavTabs />
       <main className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pb-20 pt-4">{children}</main>
+      <WednesdayCheckin />
     </>
   )
 }

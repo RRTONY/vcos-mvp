@@ -16,6 +16,7 @@ import {
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import PriorityTasks from "@/components/PriorityTasks";
 import CeoCommandCentre from "@/components/dashboard/CeoCommandCentre";
+import CheckinBanner from "@/components/dashboard/CheckinBanner";
 import {
   reportState,
   type ReportState,
@@ -652,6 +653,7 @@ export default function DashboardPage() {
 
   return (
     <div>
+      <CheckinBanner />
       {/* Greeting */}
       <section className="hero-band">
         <div className="flex flex-wrap items-start justify-between gap-4">
