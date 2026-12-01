@@ -171,3 +171,38 @@ must be non-empty).
   the app's Interactivity URL to `<site>/api/slack/interactivity`), fix the Slack ids, test in a
   private channel, then `QUESTION_REMINDERS_SEND=true`. Darryl then disables his old
   "questions open/closed" notices.
+
+## Phase 7: data move from the old Briefing Room (prepared 2026-12-02, not run)
+
+The old page is Darryl's Claude artifact (https://claude.ai/artifact/RpqyoRmSF8asMXyrDZszfg); its
+database can be read with Claude's ArtifactData tool (list each collection with `out_dir`), which
+writes one `<id>.json` per document: exactly the format `scripts/briefing-import.mjs` reads. The
+tool also writes empty hidden marker files (`.<id>.json,by-others`); the import skips them.
+
+**Dry run, 2026-12-02** (export vs VCoS, read-only):
+
+| Collection | Old page | VCoS now | New to VCoS | Same | Different |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| meetings | 14 (Oct 15 to Nov 30) | 2 | 12 | 2 | 0 |
+| entries | 792 | 39 | 753 | 39 | 0 |
+| audit | 339 | 20 | 319 | 20 | 0 |
+| log | 379 | 32 | 355 | 24 | 0 (8 VCoS-only Fireflies rows, kept) |
+| waiting | 405 | 10 | 395 | 10 | 0 |
+| questions | 60 | 15 | 45 | 15 | 0 |
+
+Nothing in VCoS differs from the old page, so the import only adds. Leave out `waiting/w25..w27`
+(no meetingId). The import upserts by (collection, id) and never deletes.
+
+**Cut-over (with Darryl):**
+1. Darryl pauses his Claude scheduled tasks (prepare, refresh, digest, ClickUp sync).
+2. Re-export all six collections from the artifact (the data changes daily; don't reuse an old
+   export) and re-run the dry-run comparison. Anything "Different" means someone edited in VCoS:
+   check before importing (`teamNote*` and `cuSynced*` must not be lost).
+3. `node scripts/briefing-import.mjs <export-dir>` (remove w25..w27 first).
+4. Check VCoS: meeting picker shows Nov 30 as newest; Overview counts match the old page; the CEO
+   block shows the Nov 30 record; Questions shows the carried-over open ones.
+5. Darryl points the tasks at VCoS (`Authorization: Bearer CC_SERVICE_TOKEN`, base URL
+   `https://vcos-ramprate.netlify.app/api/briefing`), updates the digest query to
+   `status == "open" && meetingId <= today` (carry-over), and stops using `questionsDue`.
+6. One full cycle (prepare, refresh, digest) against VCoS, then he retires the old page and his
+   two old Slack notices, and replaces old links with `/command-centre/overview`.
