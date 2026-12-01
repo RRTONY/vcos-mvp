@@ -21,6 +21,7 @@ import {
 import type { BriefingData } from "@/hooks/useBriefing";
 import { SkeletonCards, SkeletonKpis } from "@/components/Skeleton";
 import { EditField, Empty, Label, PersonDot, PersonStack, SourceLinks } from "./parts";
+import CompanyGoals from "./CompanyGoals";
 
 type StatusFilter = "all" | Health;
 
@@ -272,6 +273,9 @@ export default function CommandCentre({
           )}
         </section>
       </div>
+
+      {/* Company goals (moved from the Dashboard, Darryl's handoff phase 3) */}
+      <CompanyGoals />
 
       {/* Filters */}
       <section className="flex flex-wrap items-end gap-3 mb-8" aria-label="Filter clients and relationships">

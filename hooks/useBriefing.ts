@@ -206,6 +206,8 @@ export function useBriefing() {
     add: (collection: Collection, data: object) =>
       mutate({ op: "add", collection, data }),
     listAll: list,
+    /** Reload meetings, questions and the open record (e.g. after /api/briefing/questions). */
+    refresh,
     attendance: async (meetingId: string): Promise<Attendance | null> => {
       const res = await fetch(`${API}?attendance=${meetingId}`, { cache: "no-store" });
       return res.ok ? res.json() : null;

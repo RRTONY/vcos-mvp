@@ -6,6 +6,7 @@ import {
   fmtDay,
   fmtPT,
   norm,
+  openQuestionsUpTo,
   type BAudit,
   type BEntry,
   type BLog,
@@ -14,62 +15,91 @@ import {
 } from "@/lib/briefing-view";
 import { FiChevronDown } from "react-icons/fi";
 import type { BriefingData } from "@/hooks/useBriefing";
+import type { useCheckins } from "@/hooks/useCheckins";
+import { meetingLabel } from "@/lib/cycle";
+import Spinner from "@/components/Spinner";
 import { SkeletonRows } from "@/components/Skeleton";
 import { ConfirmDelete, EditField, Empty, Label, PersonDot, SourceLinks } from "./parts";
 
 // ── Questions for Tony ──────────────────────────────────────────────────────
+// Always open (Darryl's handoff, phase 4): no closing time and no "late" label.
+// New questions go to the next meeting; unanswered ones carry over until Tony
+// answers them. Sending one, or "I have no questions", records a check-in.
+const CHECKIN_PILL: Record<string, { cls: string; text: (n: number) => string }> = {
+  asked: { cls: "green", text: (n) => `asked ${n}` },
+  none: { cls: "slate", text: () => "no questions" },
+  "not yet": { cls: "amber", text: () => "not yet" },
+};
+
 export function QuestionsTab({
   data,
   present,
-  who,
-  setWho,
+  checkins,
 }: {
   data: BriefingData;
   present: boolean;
-  who: string;
-  setWho: (n: string) => void;
+  checkins: ReturnType<typeof useCheckins>;
 }) {
   const { meeting, questions, entries, access } = data;
   const canWrite = !!access?.canWrite;
   const canAnswer = canWrite || !!access?.canAnswer;
+  const next = checkins.meeting;
   const [topic, setTopic] = useState("");
   const [text, setText] = useState("");
+  const [urgent, setUrgent] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   // Accordion: null = default (first person + anyone with open questions)
   const [openSet, setOpenSet] = useState<Set<string> | null>(null);
-  useEffect(() => setOpenSet(null), [meeting?.id]);
-  const mine = meeting ? questions.filter((q) => q.meetingId === meeting.id) : [];
-  const late = !!(meeting?.questionsDue && Date.now() > new Date(meeting.questionsDue).getTime());
+  useEffect(() => setOpenSet(null), [next?.id]);
 
-  async function add(ev: React.FormEvent) {
+  const open = next ? openQuestionsUpTo(questions, next.id) : [];
+  const answeredHere = meeting ? questions.filter((q) => q.meetingId === meeting.id && q.status === "answered") : [];
+
+  async function send(ev: React.FormEvent) {
     ev.preventDefault();
-    if (!meeting) return;
     if (!text.trim()) return setMsg("Type a question first.");
     setBusy(true);
+    setMsg("");
     try {
-      await data.add("questions", { meetingId: meeting.id, who, topic: topic.trim(), text: text.trim(), answer: "", status: "open", createdAt: Date.now(), late });
+      const res = await fetch("/api/briefing/questions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: topic.trim(), text: text.trim(), urgent }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error ?? "Not sent, try again");
       setText("");
-      setMsg("Added. You can add another.");
+      setUrgent(false);
+      setMsg("Sent to Tony. You can add another.");
+      await Promise.all([data.refresh(), checkins.refresh()]);
     } catch (e) {
       setMsg((e as Error).message);
     }
     setBusy(false);
   }
 
-  const groups = [...TEAM, "Other"]
-    .map((n) => ({ n, qs: mine.filter((q) => (q.who || "Other") === n || (n === "Other" && !TEAM.includes(q.who ?? ""))).sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0)) }))
-    .filter((g) => g.qs.length);
+  async function none() {
+    setBusy(true);
+    const err = await checkins.sayNone("questions-page");
+    setMsg(err ?? "Thanks, noted: no questions this time. You can still add one any time.");
+    setBusy(false);
+  }
 
-  const defaultOpen = (n: string, i: number) =>
-    i === 0 || !!groups.find((g) => g.n === n)?.qs.some((q) => q.status !== "answered");
+  const byPerson = (qs: BQuestion[]) =>
+    [...TEAM, "Other"]
+      .map((n) => ({ n, qs: qs.filter((q) => (q.who || "Other") === n || (n === "Other" && !TEAM.includes(q.who ?? ""))).sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0)) }))
+      .filter((g) => g.qs.length);
+  const groups = byPerson(open);
+
+  const defaultOpen = (_n: string, i: number) => i < 3;
   const isOpen = (n: string, i: number) => (openSet ? openSet.has(n) : defaultOpen(n, i));
   const toggle = (n: string) =>
     setOpenSet((prev) => {
-      const next = new Set(prev ?? groups.filter((g, i) => defaultOpen(g.n, i)).map((g) => g.n));
-      if (next.has(n)) next.delete(n);
-      else next.add(n);
-      return next;
+      const nextSet = new Set(prev ?? groups.filter((g, i) => defaultOpen(g.n, i)).map((g) => g.n));
+      if (nextSet.has(n)) nextSet.delete(n);
+      else nextSet.add(n);
+      return nextSet;
     });
 
   const card = (q: BQuestion) => (
@@ -77,7 +107,10 @@ export function QuestionsTab({
       <div className="flex gap-2 items-center flex-wrap">
         {q.topic && <span className="text-sm font-bold text-accent-dark">{q.topic}</span>}
         <span className={`pill ${q.status === "answered" ? "green" : "amber"}`}>{q.status === "answered" ? "Answered" : "Open"}</span>
-        {q.late && <span className="pill red">Late</span>}
+        {q.urgent && q.status !== "answered" && <span className="pill red">Needs an answer before the meeting</span>}
+        {next && q.meetingId && q.meetingId < next.id && q.status !== "answered" && (
+          <span className="pill slate">Carried over from {fmtDay(q.meetingId)}</span>
+        )}
       </div>
       <p className="text-[16.5px] text-ink">{q.text}</p>
       {present ? (
@@ -89,16 +122,24 @@ export function QuestionsTab({
         )
       ) : (
         <>
-          <div className="grid gap-1">
-            <Label>Tony&apos;s answer</Label>
-            <EditField
-              rows={2}
-              value={q.answer}
-              readOnly={!canAnswer}
-              placeholder={canAnswer ? "Type the answer here" : ""}
-              onSave={(v) => data.update("questions", q.id, { answer: v, status: v.trim() ? "answered" : "open" })}
-            />
-          </div>
+          {canAnswer ? (
+            <div className="grid gap-1">
+              <Label>Tony&apos;s answer</Label>
+              <EditField
+                rows={2}
+                value={q.answer}
+                placeholder="Type the answer here"
+                onSave={(v) => data.update("questions", q.id, { answer: v, status: v.trim() ? "answered" : "open" })}
+              />
+            </div>
+          ) : (
+            q.answer && (
+              <div className="bg-accent-light rounded-xl px-3.5 py-3">
+                <Label className="!text-accent-dark">Tony</Label>
+                <p className="mt-1">{q.answer}</p>
+              </div>
+            )
+          )}
           {canWrite && (
             <div>
               <ConfirmDelete onDelete={() => data.remove("questions", q.id)} />
@@ -109,84 +150,127 @@ export function QuestionsTab({
     </div>
   );
 
+  const personSection = (g: { n: string; qs: BQuestion[] }, i: number) => {
+    const isOpenNow = isOpen(g.n, i);
+    return (
+      <section key={g.n} className="mb-3 rounded-2xl border border-sand4 bg-sand shadow-card overflow-hidden">
+        <h3>
+          <button
+            type="button"
+            aria-expanded={isOpenNow}
+            aria-controls={`q-${g.n}`}
+            onClick={() => toggle(g.n)}
+            className="w-full flex items-center gap-3 px-4 sm:px-5 py-3.5 text-left hover:bg-soft transition-colors"
+          >
+            {TEAM.includes(g.n) ? <PersonDot name={g.n} /> : <span className="w-[26px]" />}
+            <span className="text-lg font-extrabold text-ink">{g.n}</span>
+            <span className="text-sm text-ink3 font-sans font-semibold">
+              {g.qs.length} question{g.qs.length > 1 ? "s" : ""}
+            </span>
+            <span className="ml-auto flex items-center gap-2">
+              <FiChevronDown aria-hidden className={`w-5 h-5 text-ink3 transition-transform ${isOpenNow ? "rotate-180" : ""}`} />
+            </span>
+          </button>
+        </h3>
+        {isOpenNow && (
+          <div id={`q-${g.n}`} className="border-t border-sand4 bg-soft px-3 sm:px-4 pt-3 pb-1">
+            {g.qs.map(card)}
+          </div>
+        )}
+      </section>
+    );
+  };
+
+  const mine = checkins.mine;
   return (
     <div className={`grid gap-7 items-start ${present ? "" : "lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]"}`}>
       {!present && (
-        <form onSubmit={add} className="panel lg:sticky lg:top-32 !shadow-card-md">
-          <Label>Add a question for Tony</Label>
-          <label className="grid gap-1 text-sm font-semibold text-ink3">
-            Asked by
-            <select value={who} onChange={(e) => setWho(e.target.value)} disabled={!canWrite || !meeting} className="field-input !py-2">
-              {[...TEAM, "Other"].map((n) => <option key={n}>{n}</option>)}
-            </select>
-          </label>
-          <label className="grid gap-1 text-sm font-semibold text-ink3">
-            Client or topic
-            <input list="br-topics" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g. Sequencing" disabled={!canWrite || !meeting} className="field-input !py-2" />
-            <datalist id="br-topics">
-              {entries.map((e) => <option key={e.id} value={e.name} />)}
-            </datalist>
-          </label>
-          <label className="grid gap-1 text-sm font-semibold text-ink3">
-            Question
-            <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="One question per entry. Add as many as you need." disabled={!canWrite || !meeting} className="field-input" />
-          </label>
-          <button type="submit" disabled={busy || !canWrite || !meeting} className="btn-primary">
-            {busy ? "Adding" : "Add question"}
-          </button>
-          <p className="text-sm text-ink3" aria-live="polite">
-            {!canWrite ? (canAnswer ? "You have view-only access. You can answer the questions on the right." : "You have view-only access.") : msg}
-          </p>
-          <p className="text-sm text-ink3">A notice goes to #rr-internal when questions open and when they close.</p>
-        </form>
+        <div className="grid gap-5 lg:sticky lg:top-32">
+          <form onSubmit={send} className="panel !shadow-card-md">
+            <Label>Ask Tony a question</Label>
+            <p className="text-sm text-ink3 m-0">
+              Questions are always open. New ones go on the list for {next ? meetingLabel(next) : "the next team meeting"}.
+            </p>
+            <div className="grid gap-1 text-sm font-semibold text-ink3">
+              Asked by
+              <span className="field-input !py-2 !bg-soft text-ink">{access?.name || "You"}</span>
+            </div>
+            <label className="grid gap-1 text-sm font-semibold text-ink3">
+              Client or topic
+              <input list="br-topics" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g. Sequencing" maxLength={200} disabled={!canWrite} className="field-input !py-2" />
+              <datalist id="br-topics">
+                {entries.map((e) => <option key={e.id} value={e.name} />)}
+              </datalist>
+            </label>
+            <label className="grid gap-1 text-sm font-semibold text-ink3">
+              Your question
+              <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="One question per entry. Add as many as you need." maxLength={3000} disabled={!canWrite} className="field-input" />
+            </label>
+            <label className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} disabled={!canWrite} className="w-4 h-4" />
+              Needs an answer before the meeting
+            </label>
+            <button type="submit" disabled={busy || !canWrite} className="btn-primary">
+              {busy ? <Spinner label="Sending" /> : "Send to Tony"}
+            </button>
+            {canWrite && (!mine || mine.status === "not yet") && (
+              <button type="button" disabled={busy} onClick={none} className="btn-secondary">
+                I have no questions this time
+              </button>
+            )}
+            <p className="text-sm text-ink3" aria-live="polite">
+              {!canWrite
+                ? canAnswer
+                  ? "You have view-only access. You can answer the questions on the right."
+                  : "You have view-only access."
+                : msg ||
+                  (mine?.status === "asked"
+                    ? `You've asked ${mine.count} question${mine.count === 1 ? "" : "s"} for this meeting.`
+                    : mine?.status === "none"
+                      ? "You've said you have no questions this time. You can still add one."
+                      : "")}
+            </p>
+          </form>
+
+          {access?.isAdmin && checkins.all && (
+            <section className="panel" aria-label="Who has been asked this cycle">
+              <Label>Who has been asked this cycle</Label>
+              <p className="text-sm text-ink3 m-0">{next ? meetingLabel(next) : "Next meeting"}</p>
+              <div className="flex flex-wrap gap-2">
+                {checkins.all.map((c) => {
+                  const p = CHECKIN_PILL[c.status] ?? CHECKIN_PILL["not yet"];
+                  return (
+                    <span key={c.userKey} className={`pill ${p.cls}`}>
+                      {c.name.split(" ")[0]}: {p.text(c.count)}
+                    </span>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </div>
       )}
       <div>
-        {!data.meetings ? (
+        {!data.meetings || !next ? (
           <SkeletonRows rows={4} />
-        ) : !groups.length ? (
-          <Empty title="No questions yet.">
-            Everyone can add one or several. Tony answers them here before the meeting
-            {meeting?.questionsDue ? `; the list closes ${fmtPT(meeting.questionsDue)}` : ""}.
-          </Empty>
         ) : (
           <>
-            {groups.map((g, i) => {
-              const open = isOpen(g.n, i);
-              const answered = g.qs.filter((q) => q.status === "answered").length;
-              const pending = g.qs.length - answered;
-              return (
-                <section key={g.n} className="mb-3 rounded-2xl border border-sand4 bg-sand shadow-card overflow-hidden">
-                  <h3>
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      aria-controls={`q-${g.n}`}
-                      onClick={() => toggle(g.n)}
-                      className="w-full flex items-center gap-3 px-4 sm:px-5 py-3.5 text-left hover:bg-soft transition-colors"
-                    >
-                      {TEAM.includes(g.n) ? <PersonDot name={g.n} /> : <span className="w-[26px]" />}
-                      <span className="text-lg font-extrabold text-ink">{g.n}</span>
-                      <span className="text-sm text-ink3 font-sans font-semibold">
-                        {g.qs.length} question{g.qs.length > 1 ? "s" : ""}
-                      </span>
-                      <span className="ml-auto flex items-center gap-2">
-                        {answered > 0 && <span className="pill green">{answered} answered</span>}
-                        {pending > 0 && <span className="pill amber">{pending} open</span>}
-                        <FiChevronDown
-                          aria-hidden
-                          className={`w-5 h-5 text-ink3 transition-transform ${open ? "rotate-180" : ""}`}
-                        />
-                      </span>
-                    </button>
-                  </h3>
-                  {open && (
-                    <div id={`q-${g.n}`} className="border-t border-sand4 bg-soft px-3 sm:px-4 pt-3 pb-1">
-                      {g.qs.map(card)}
-                    </div>
-                  )}
-                </section>
-              );
-            })}
+            <h2 className="text-lg font-extrabold mb-3">
+              Open, for {meetingLabel(next)} <span className="count-pill amber">{open.length}</span>
+            </h2>
+            {!groups.length ? (
+              <Empty title="No open questions.">Everyone can add one or several at any time. Tony answers them here.</Empty>
+            ) : (
+              groups.map(personSection)
+            )}
+            {answeredHere.length > 0 && meeting && (
+              <>
+                <h2 className="text-lg font-extrabold mt-6 mb-3">
+                  Answered for {fmtDay(meeting.date)} <span className="count-pill green">{answeredHere.length}</span>
+                </h2>
+                {answeredHere.sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0)).map(card)}
+              </>
+            )}
           </>
         )}
       </div>
