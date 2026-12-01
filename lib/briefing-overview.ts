@@ -4,8 +4,11 @@
 // doesn't download whole collections. Uses the same view rules as the
 // Command Centre page (lib/briefing-view.ts) so the numbers always match it.
 import { listDocs, type BriefingDoc } from "./briefing";
+import { currentNextMeeting } from "./checkins";
+import type { MeetingRef } from "./cycle";
 import {
   byEntryRank,
+  openQuestionsUpTo,
   headlineOf,
   healthOf,
   urgencyOf,
@@ -18,6 +21,8 @@ import {
 
 export interface BriefingOverview {
   meetingId: string | null;
+  /** The meeting new questions go to (lib/cycle.ts); not necessarily a record yet. */
+  nextMeeting: MeetingRef | null;
   meeting: Pick<BMeeting, "id" | "date" | "title" | "kind" | "periodStart" | "periodEnd" | "preparedAt"> | null;
   counts: {
     total: number;
@@ -46,6 +51,7 @@ export function summarise(
   entries: BEntry[],
   audit: BAudit[],
   questions: BQuestion[],
+  next: MeetingRef | null = null,
 ): BriefingOverview {
   const counts: BriefingOverview["counts"] = {
     total: entries.length,
@@ -56,9 +62,8 @@ export function summarise(
     quiet: 0,
     emailsNoReply: audit.filter((a) => a.status === "noreply").length,
     emailsLate: audit.filter((a) => a.status === "late").length,
-    // Questions for this meeting that nobody has answered yet. (Phase 4 makes
-    // questions always open with carry-over; this count follows it then.)
-    openQuestions: questions.filter((q) => q.meetingId === meeting?.id && q.status !== "answered").length,
+    // Waiting for Tony as of the next meeting, carried over from earlier ones too (phase 4).
+    openQuestions: next ? openQuestionsUpTo(questions, next.id).length : 0,
   };
   for (const e of entries) counts[healthOf(e)]++;
 
@@ -69,6 +74,7 @@ export function summarise(
 
   return {
     meetingId: meeting?.id ?? null,
+    nextMeeting: next,
     meeting: meeting
       ? {
           id: meeting.id,
@@ -101,9 +107,10 @@ export function summarise(
 }
 
 export async function buildBriefingOverview(): Promise<BriefingOverview> {
-  const [meetingDocs, questionDocs] = await Promise.all([listDocs("meetings"), listDocs("questions")]);
+  const [meetingDocs, questionDocs, next] = await Promise.all([listDocs("meetings"), listDocs("questions"), currentNextMeeting()]);
   const meeting = newestMeeting(rows<BMeeting>(meetingDocs));
-  if (!meeting) return summarise(null, [], [], []);
+  const questions = rows<BQuestion>(questionDocs);
+  if (!meeting) return summarise(null, [], [], questions, next);
   const [entryDocs, auditDocs] = await Promise.all([listDocs("entries", meeting.id), listDocs("audit", meeting.id)]);
-  return summarise(meeting, rows<BEntry>(entryDocs), rows<BAudit>(auditDocs), rows<BQuestion>(questionDocs));
+  return summarise(meeting, rows<BEntry>(entryDocs), rows<BAudit>(auditDocs), questions, next);
 }

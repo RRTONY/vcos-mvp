@@ -3,13 +3,15 @@
 // "CEO Command Centre" block on the Dashboard (Darryl's handoff, docs/01 §2,
 // design board 1). Teal outline, live data from /api/briefing/overview: the
 // counts and the top 4 entries / unanswered emails of the record the Command
-// Centre opens by default. The "I have no questions" button arrives with the
-// check-ins in phase 4.
+// Centre opens by default. "I have no questions" records a check-in for the
+// next meeting (phase 4); it shows during the reminder window until answered.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Spinner from "@/components/Spinner";
 import { HEALTH, fmtDay } from "@/lib/briefing-view";
 import type { BriefingOverview } from "@/lib/briefing-overview";
+import { useCheckins } from "@/hooks/useCheckins";
+import { meetingLabel, showDashboardStrip } from "@/lib/cycle";
 
 const PILL: Record<string, string> = {
   noresponse: "red",
@@ -22,6 +24,10 @@ const PILL: Record<string, string> = {
 export default function CeoCommandCentre() {
   const [ov, setOv] = useState<BriefingOverview | null>(null);
   const [failed, setFailed] = useState(false);
+  const checkins = useCheckins();
+  const [saying, setSaying] = useState(false);
+  const [noneErr, setNoneErr] = useState<string | null>(null);
+  const answered = checkins.mine && checkins.mine.status !== "not yet" ? checkins.mine : null;
 
   useEffect(() => {
     fetch("/api/briefing/overview", { cache: "no-store" })
@@ -67,14 +73,35 @@ export default function CeoCommandCentre() {
         <div className="flex-[1_1_320px] min-w-0">
           <div className="text-sm font-bold">Questions for Tony are open</div>
           <div className="text-[13px] text-[#475467] leading-snug">
-            {c
-              ? `${c.openQuestions} question${c.openQuestions === 1 ? "" : "s"} waiting for this meeting so far.`
-              : "Ask anything you need Tony to decide or weigh in on."}
+            {checkins.meeting ? `For the ${meetingLabel(checkins.meeting)} team meeting. ` : ""}
+            {c ? `${c.openQuestions} question${c.openQuestions === 1 ? "" : "s"} waiting for Tony. ` : ""}
+            {answered
+              ? answered.status === "asked"
+                ? "You've asked a question. You can add another any time."
+                : "You've said you have no questions. You can still add one any time."
+              : checkins.meeting
+                ? "You haven't asked a question or said you have none yet."
+                : ""}
+            {noneErr && <span className="block text-[#B42318]">{noneErr}</span>}
           </div>
         </div>
         <Link href="/command-centre/questions" className="ad-btn primary !bg-[#0E5B6A] !border-[#0E5B6A] hover:!bg-[#0B3F4A]">
           Ask Tony a question
         </Link>
+        {!answered && checkins.meeting && showDashboardStrip(checkins.meeting, false) && (
+          <button
+            type="button"
+            disabled={saying}
+            className="ad-btn bg-white"
+            onClick={async () => {
+              setSaying(true);
+              setNoneErr(await checkins.sayNone("dashboard-banner"));
+              setSaying(false);
+            }}
+          >
+            {saying ? <Spinner label="Saving" /> : "I have no questions"}
+          </button>
+        )}
       </div>
 
       {!ov && !failed ? (

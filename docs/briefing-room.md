@@ -97,3 +97,27 @@ Darryl's handoff (`vcos-command-centre-handoff`, docs/01 §2 and §3, docs/06 ph
   (On track 70%+, Watch 40 to 69%, Behind under 40%). The owner can still update goals there.
 - Not in phase 3: the "I have no questions" button and check-in chips (phase 4, check-ins).
 - Until the phase 7 import, the newest VCoS record is 2026-10-19, so the block shows that record.
+
+## Phase 4: Questions for Tony always open, check-ins (2026-12-02)
+
+Darryl's handoff (docs/01 §4, docs/02 "questions" + "checkins", docs/06 phase 4).
+
+- **Next meeting:** `lib/cycle.ts` (Darryl's file, unchanged; his self-test passes 16/16). It
+  prefers a `meetings` record with `status: "upcoming"` (so a moved meeting is respected), else the
+  regular Monday / Thursday rule. The meeting flips at 12:00 PT on the meeting day.
+- **Questions are always open.** No closing time, no countdown, no "late" label (old questions
+  keep their `late` field; it is no longer shown). `POST /api/briefing/questions` saves a question
+  for the next meeting with `who` (first name) and `whoKey` (login) from the sign-in, `urgent`,
+  `late: false`, and flips the asker's check-in to `asked`. Viewers (Tony) can't ask, only answer.
+- **Carry-over:** the open list is `openQuestionsUpTo(questions, nextId)` in `lib/briefing-view.ts`
+  (unanswered, for the next meeting or earlier). Used by the tab badge, the Questions tab and
+  `/api/briefing/overview` (`counts.openQuestions`).
+- **Check-ins** (`lib/checkins.ts`, `app/api/briefing/checkins/route.ts`): collection `checkins`,
+  doc id `<meetingId>_<login>`, `{ meetingId, userKey, name, status: asked|none, source, count, at }`.
+  "asked" is sticky. The general `/api/briefing` route refuses writes to `checkins` (nobody can
+  record someone else's). Roster = active team members with `files_report` and a VCoS login,
+  except owners (`tony`, `ramprate`). Admins see everyone's status on the Questions tab.
+- **"I have no questions":** on the Questions tab (always) and on the Dashboard block (only during
+  the reminder window, `showDashboardStrip`, until the person has answered).
+- Not in phase 4: the Slack DM to Tony for "Needs an answer before the meeting" (phase 6,
+  reminders), the report prompt and the Wednesday pop-up (phase 5).

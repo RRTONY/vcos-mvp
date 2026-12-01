@@ -14,6 +14,9 @@ export const BRIEFING_COLLECTIONS = [
   "log",
   "waiting",
   "questions",
+  // One per person per meeting (Darryl's handoff, phase 4). Written only by
+  // /api/briefing/checkins and the question route (lib/checkins.ts).
+  "checkins",
 ] as const;
 export type BriefingCollection = (typeof BRIEFING_COLLECTIONS)[number];
 
@@ -86,6 +89,10 @@ export function guardWrite(
       return { error: "View-only access: you can answer questions only." };
     return { data };
   }
+  // A check-in is a person's own answer: only lib/checkins.ts writes it (via
+  // /api/briefing/checkins), never the general write route.
+  if (collection === "checkins")
+    return { error: "Check-ins are saved through /api/briefing/checkins." };
   if (actor.kind === "service") return { data: omit(data, TEAM_NOTE_FIELDS) };
   return { data: omit(data, CU_SYNC_FIELDS) };
 }

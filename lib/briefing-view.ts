@@ -92,7 +92,12 @@ export interface BQuestion {
   text: string;
   answer?: string;
   status?: "open" | "answered";
+  /** Legacy: set by the old closing time. New questions are never late. */
   late?: boolean;
+  urgent?: boolean;
+  whoKey?: string;
+  answeredAt?: number;
+  answeredBy?: string;
   createdAt?: number;
 }
 
@@ -171,6 +176,14 @@ export function entryRank(e: BEntry) {
 }
 export const byEntryRank = (a: BEntry, b: BEntry) =>
   entryRank(a) - entryRank(b) || (a.order ?? 0) - (b.order ?? 0);
+/**
+ * Questions still waiting for Tony as of the meeting `nextId`: unanswered and
+ * for that meeting or an earlier one (carry-over; Darryl's handoff phase 4).
+ */
+export function openQuestionsUpTo<Q extends { status?: string; meetingId?: string }>(questions: Q[], nextId: string): Q[] {
+  return questions.filter((q) => q.status !== "answered" && String(q.meetingId ?? "") <= nextId);
+}
+
 export const byOrder = (a: { order?: number }, b: { order?: number }) =>
   (a.order ?? 0) - (b.order ?? 0);
 

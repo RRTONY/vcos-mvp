@@ -9,7 +9,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import TabBar from "@/components/TabBar";
 import Skeleton from "@/components/Skeleton";
 import { useBriefing } from "@/hooks/useBriefing";
-import { TEAM, computeDiff, fmtDay, fmtPT } from "@/lib/briefing-view";
+import { TEAM, computeDiff, fmtDay, fmtPT, openQuestionsUpTo } from "@/lib/briefing-view";
+import { useCheckins } from "@/hooks/useCheckins";
+import { meetingLabel } from "@/lib/cycle";
 import CommandCentre from "@/components/briefing/CommandCentre";
 import EntrySheet from "@/components/briefing/EntrySheet";
 import { AuditTab, ChangesTab, DecisionsTab, LogTab } from "@/components/briefing/RecordTabs";
@@ -17,15 +19,6 @@ import { HistoryTab, QuestionsTab } from "@/components/briefing/PeopleTabs";
 import { isCcTabId, type CcTabId } from "@/lib/workspace";
 
 type TabId = CcTabId;
-
-function useNow(ms: number) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), ms);
-    return () => clearInterval(t);
-  }, [ms]);
-  return now;
-}
 
 export default function BriefingRoom({
   tab,
@@ -42,7 +35,8 @@ export default function BriefingRoom({
   const [sheet, setSheet] = useState<{ id: string; visible: string[] } | null>(null);
   const [focusAudit, setFocusAudit] = useState<string | null>(null);
   const [who, setWhoState] = useState("Josh");
-  const now = useNow(60_000);
+  // Questions for Tony are always open (Darryl's handoff, phase 4): no closing time.
+  const checkins = useCheckins();
 
   const goTab = useCallback(
     (t: string, focusId?: string) => {
@@ -113,7 +107,8 @@ export default function BriefingRoom({
     if (entryId) setSheet({ id: entryId, visible: [entryId] });
   };
 
-  const qCount = meeting ? questions.filter((q) => q.meetingId === meeting.id).length : 0;
+  // Badge: questions still waiting for Tony, carried over from earlier meetings too.
+  const qCount = checkins.meeting ? openQuestionsUpTo(questions, checkins.meeting.id).length : 0;
   const noReply = audit.filter((a) => a.status === "noreply").length;
   const changed = diff.state === "ok" ? diff.added.length + diff.updated.length : null;
   const tabs = [
@@ -125,17 +120,6 @@ export default function BriefingRoom({
     { id: "questions" as const, label: "Questions for Tony", count: qCount },
     { id: "history" as const, label: "History", count: meetings?.length ?? 0 },
   ];
-
-  const due = meeting?.questionsDue ? new Date(meeting.questionsDue).getTime() : 0;
-  const left = due - now;
-  const countdown = !due
-    ? null
-    : left > 0
-      ? (() => {
-          const h = Math.floor(left / 36e5), d = Math.floor(h / 24);
-          return { warn: true, text: `Questions close in ${d >= 1 ? `${d} d ${h % 24} h` : `${h} h ${Math.floor((left % 36e5) / 6e4)} min`}` };
-        })()
-      : { warn: false, text: "Questions closed" };
 
   return (
     <div className={present ? "text-[18px]" : ""}>
@@ -174,8 +158,9 @@ export default function BriefingRoom({
                   ) : (
                     <span>Prepared <b>{fmtDay(meeting.preparedAt)}</b></span>
                   )}
-                  {meeting.questionsDue && <span>Questions due <b>{fmtPT(meeting.questionsDue)}</b></span>}
-                  {countdown && <span className={`hero-chip ${countdown.warn ? "warn" : ""}`}>{countdown.text}</span>}
+                  <button type="button" className="hero-chip !bg-[#ECFDF3] !text-[#05603A] font-bold" onClick={() => goTab("questions")}>
+                    Questions for Tony are open{checkins.meeting ? ` · next: ${meetingLabel(checkins.meeting)}` : ""} · Ask a question
+                  </button>
                 </div>
               </>
             )}
@@ -228,7 +213,7 @@ export default function BriefingRoom({
         {tab === "decisions" && <DecisionsTab data={data} edit={edit} />}
         {tab === "log" && <LogTab data={data} edit={edit} />}
         {tab === "changes" && <ChangesTab data={data} diff={diff} />}
-        {tab === "questions" && <QuestionsTab data={data} present={present} who={who} setWho={setWho} />}
+        {tab === "questions" && <QuestionsTab data={data} present={present} checkins={checkins} />}
         {tab === "history" && <HistoryTab data={data} openHit={openHit} />}
       </div>
 
