@@ -193,6 +193,13 @@ tool also writes empty hidden marker files (`.<id>.json,by-others`); the import 
 Nothing in VCoS differs from the old page, so the import only adds. Leave out `waiting/w25..w27`
 (no meetingId). The import upserts by (collection, id) and never deletes.
 
+**Import run 2026-12-02 (Chit's yes):** only the records new to VCoS (12 meetings, 753 entries,
+319 audit, 355 log, 392 waiting, 45 questions; w25..w27 left out), tagged `updated_by =
+"Artifact import"`. After: 14 meetings, 792 entries, 339 audit, 387 log (incl. 8 VCoS Fireflies
+rows), 402 waiting, 60 questions; newest record Nov 30 with 88 entries, same as the old page. 41
+questions are still "open" on the old data (many likely answered in the meeting but never marked):
+with carry-over (phase 4) they all show as open until someone marks them answered.
+
 **Cut-over (with Darryl):**
 1. Darryl pauses his Claude scheduled tasks (prepare, refresh, digest, ClickUp sync).
 2. Re-export all six collections from the artifact (the data changes daily; don't reuse an old
