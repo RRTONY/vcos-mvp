@@ -4,7 +4,8 @@
 //   POST { topic, text, urgent } → { ok, id, meetingId }
 import { NextRequest, NextResponse } from "next/server";
 import { actorFromSession } from "@/lib/briefing";
-import { addQuestion } from "@/lib/checkins";
+import { addQuestion, personFromUsername } from "@/lib/checkins";
+import { notifyTonyUrgent } from "@/lib/question-reminders";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,12 @@ export async function POST(req: NextRequest) {
   if (text.length > 3000 || topic.length > 200) return fail("That question is too long.", 400);
   try {
     const saved = await addQuestion(actor, username, { topic, text, urgent: body?.urgent === true });
+    // "Needs an answer before the meeting": DM Tony right away (dry run unless
+    // QUESTION_REMINDERS_SEND=true). Never fails the question.
+    if (body?.urgent === true) {
+      const person = await personFromUsername(username);
+      await notifyTonyUrgent({ name: person.name, topic, text });
+    }
     return NextResponse.json({ ok: true, ...saved });
   } catch (e) {
     return fail((e as Error).message, 500);

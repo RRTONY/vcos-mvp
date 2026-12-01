@@ -141,3 +141,33 @@ person's check-in (`hooks/useCheckins.ts`) and only show to people on the check-
   window, non-blocking, until answered.
 - Test trick: Playwright's `page.clock.setFixedTime()` moves the browser into the window; the
   server's next meeting comes from the real date.
+
+## Phase 6: Slack reminders (2026-12-02)
+
+Darryl's handoff (docs/04, wording docs/05). `lib/question-reminders.ts`, run every 15 min by
+`netlify/functions/question-reminders.ts` → `POST /api/cron/question-reminders` (x-cron-secret,
+must be non-empty).
+
+- **Slots** (`SLOTS`, Pacific, offsets from the meeting DATE so a moved meeting moves them):
+  Monday meeting: Fri 9:00 channel post, Sun 17:00 nudge DM, Mon 8:30 last-call DM. Thursday
+  meeting: Wed 9:00 channel post, Wed 15:00 nudge DM, Thu 8:30 last-call DM. A slot is due for the
+  15 minutes after its time. DMs only to roster people with no check-in for that meeting.
+- **Once only:** `reminderLog` doc `<meetingId>_<slotId>` after a real send (general route refuses
+  writes to it).
+- **Off by default:** nothing is sent unless `QUESTION_REMINDERS_SEND=true`. Otherwise every
+  message goes to the function log only and nothing is logged as sent.
+- **Urgent questions:** "Needs an answer before the meeting" DMs `TONY_SLACK_USER_ID` from
+  `POST /api/briefing/questions` (same send switch; never fails the question).
+- **"I have none" button:** `POST /api/slack/interactivity` (no session; middleware lets it
+  through), verified with `SLACK_SIGNING_SECRET` (HMAC, 5-minute window), action `qft_none`,
+  records the check-in `none` (source `slack`) and replaces the message.
+- **Slack IDs:** `team_members.slack_user_id`, else `users.lookupByEmail`. On 2026-12-02 only 2 of
+  9 roster people had a stored id and the bot token lacks `users:read.email` (`missing_scope`),
+  so 7 people can't be DMed until the scope is added (and the app reinstalled) or their Slack ids
+  are filled in. Bot scopes then: channels:history, channels:read, users:read, chat:write.
+- **Preview (admins):** `GET /api/cron/question-reminders?at=<ISO>` shows the meeting, the slots
+  due at that time and who would get them. Never sends or writes.
+- **To switch on:** set `SLACK_TEAM_CHANNEL`, `TONY_SLACK_USER_ID`, `SLACK_SIGNING_SECRET` (and
+  the app's Interactivity URL to `<site>/api/slack/interactivity`), fix the Slack ids, test in a
+  private channel, then `QUESTION_REMINDERS_SEND=true`. Darryl then disables his old
+  "questions open/closed" notices.

@@ -17,6 +17,9 @@ export const BRIEFING_COLLECTIONS = [
   // One per person per meeting (Darryl's handoff, phase 4). Written only by
   // /api/briefing/checkins and the question route (lib/checkins.ts).
   "checkins",
+  // One per (meeting, reminder slot): makes each Slack reminder send at most
+  // once (lib/question-reminders.ts, phase 6). Only the reminder job writes it.
+  "reminderLog",
 ] as const;
 export type BriefingCollection = (typeof BRIEFING_COLLECTIONS)[number];
 
@@ -93,6 +96,8 @@ export function guardWrite(
   // /api/briefing/checkins), never the general write route.
   if (collection === "checkins")
     return { error: "Check-ins are saved through /api/briefing/checkins." };
+  if (collection === "reminderLog")
+    return { error: "The reminder log is written by the reminder job only." };
   if (actor.kind === "service") return { data: omit(data, TEAM_NOTE_FIELDS) };
   return { data: omit(data, CU_SYNC_FIELDS) };
 }

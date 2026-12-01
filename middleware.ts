@@ -29,6 +29,12 @@ export async function middleware(req: NextRequest) {
     return passThrough();
   }
 
+  // Slack button clicks (Questions for Tony reminders) - no session; the route
+  // verifies Slack's signature (SLACK_SIGNING_SECRET).
+  if (pathname === "/api/slack/interactivity" && req.method === "POST") {
+    return passThrough();
+  }
+
   // ClickUp webhook - no session; the route verifies ClickUp's HMAC signature.
   if (pathname === "/api/clickup-webhook" && req.method === "POST") {
     return passThrough();

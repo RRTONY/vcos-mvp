@@ -38,6 +38,19 @@ export async function postMessage(channel: string, text: string) {
   return data;
 }
 
+/** chat.postMessage with Block Kit blocks (text is the notification fallback). */
+export async function postBlocks(channel: string, text: string, blocks: unknown[]) {
+  const res = await fetch(`${BASE}/chat.postMessage`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ channel, text, blocks }),
+  });
+  if (!res.ok) throw new Error(`Slack postMessage ${res.status}`);
+  const data = await res.json();
+  if (!data.ok) throw new Error(`Slack postMessage to ${channel}: ${data.error ?? "failed"}`);
+  return data;
+}
+
 export async function authTest() {
   return slackGet("auth.test");
 }

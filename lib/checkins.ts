@@ -31,6 +31,7 @@ export interface RosterPerson {
   key: string; // VCoS login name, lowercase
   name: string;
   slackUserId: string | null;
+  email: string | null;
 }
 
 const OWNER_USERNAMES = ["tony", "ramprate"];
@@ -47,7 +48,7 @@ export async function checkinRoster(): Promise<RosterPerson[]> {
       const u = m.vcos_username!.toLowerCase();
       return !OWNER_USERNAMES.includes(u) && !BRIEFING_VIEW_ONLY_USERNAMES.includes(u);
     })
-    .map((m) => ({ key: m.vcos_username!.toLowerCase(), name: m.full_name, slackUserId: m.slack_user_id }))
+    .map((m) => ({ key: m.vcos_username!.toLowerCase(), name: m.full_name, slackUserId: m.slack_user_id, email: m.email }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
