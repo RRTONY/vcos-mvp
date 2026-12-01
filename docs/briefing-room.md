@@ -141,3 +141,68 @@ person's check-in (`hooks/useCheckins.ts`) and only show to people on the check-
   window, non-blocking, until answered.
 - Test trick: Playwright's `page.clock.setFixedTime()` moves the browser into the window; the
   server's next meeting comes from the real date.
+
+## Phase 6: Slack reminders (2026-12-02)
+
+Darryl's handoff (docs/04, wording docs/05). `lib/question-reminders.ts`, run every 15 min by
+`netlify/functions/question-reminders.ts` → `POST /api/cron/question-reminders` (x-cron-secret,
+must be non-empty).
+
+- **Slots** (`SLOTS`, Pacific, offsets from the meeting DATE so a moved meeting moves them):
+  Monday meeting: Fri 9:00 channel post, Sun 17:00 nudge DM, Mon 8:30 last-call DM. Thursday
+  meeting: Wed 9:00 channel post, Wed 15:00 nudge DM, Thu 8:30 last-call DM. A slot is due for the
+  15 minutes after its time. DMs only to roster people with no check-in for that meeting.
+- **Once only:** `reminderLog` doc `<meetingId>_<slotId>` after a real send (general route refuses
+  writes to it).
+- **Off by default:** nothing is sent unless `QUESTION_REMINDERS_SEND=true`. Otherwise every
+  message goes to the function log only and nothing is logged as sent.
+- **Urgent questions:** "Needs an answer before the meeting" DMs `TONY_SLACK_USER_ID` from
+  `POST /api/briefing/questions` (same send switch; never fails the question).
+- **"I have none" button:** `POST /api/slack/interactivity` (no session; middleware lets it
+  through), verified with `SLACK_SIGNING_SECRET` (HMAC, 5-minute window), action `qft_none`,
+  records the check-in `none` (source `slack`) and replaces the message.
+- **Slack IDs:** `team_members.slack_user_id`, else `users.lookupByEmail`. On 2026-12-02 only 2 of
+  9 roster people had a stored id and the bot token lacks `users:read.email` (`missing_scope`),
+  so 7 people can't be DMed until the scope is added (and the app reinstalled) or their Slack ids
+  are filled in. Bot scopes then: channels:history, channels:read, users:read, chat:write.
+- **Preview (admins):** `GET /api/cron/question-reminders?at=<ISO>` shows the meeting, the slots
+  due at that time and who would get them. Never sends or writes.
+- **To switch on:** set `SLACK_TEAM_CHANNEL`, `TONY_SLACK_USER_ID`, `SLACK_SIGNING_SECRET` (and
+  the app's Interactivity URL to `<site>/api/slack/interactivity`), fix the Slack ids, test in a
+  private channel, then `QUESTION_REMINDERS_SEND=true`. Darryl then disables his old
+  "questions open/closed" notices.
+
+## Phase 7: data move from the old Briefing Room (prepared 2026-12-02, not run)
+
+The old page is Darryl's Claude artifact (https://claude.ai/artifact/RpqyoRmSF8asMXyrDZszfg); its
+database can be read with Claude's ArtifactData tool (list each collection with `out_dir`), which
+writes one `<id>.json` per document: exactly the format `scripts/briefing-import.mjs` reads. The
+tool also writes empty hidden marker files (`.<id>.json,by-others`); the import skips them.
+
+**Dry run, 2026-12-02** (export vs VCoS, read-only):
+
+| Collection | Old page | VCoS now | New to VCoS | Same | Different |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| meetings | 14 (Oct 15 to Nov 30) | 2 | 12 | 2 | 0 |
+| entries | 792 | 39 | 753 | 39 | 0 |
+| audit | 339 | 20 | 319 | 20 | 0 |
+| log | 379 | 32 | 355 | 24 | 0 (8 VCoS-only Fireflies rows, kept) |
+| waiting | 405 | 10 | 395 | 10 | 0 |
+| questions | 60 | 15 | 45 | 15 | 0 |
+
+Nothing in VCoS differs from the old page, so the import only adds. Leave out `waiting/w25..w27`
+(no meetingId). The import upserts by (collection, id) and never deletes.
+
+**Cut-over (with Darryl):**
+1. Darryl pauses his Claude scheduled tasks (prepare, refresh, digest, ClickUp sync).
+2. Re-export all six collections from the artifact (the data changes daily; don't reuse an old
+   export) and re-run the dry-run comparison. Anything "Different" means someone edited in VCoS:
+   check before importing (`teamNote*` and `cuSynced*` must not be lost).
+3. `node scripts/briefing-import.mjs <export-dir>` (remove w25..w27 first).
+4. Check VCoS: meeting picker shows Nov 30 as newest; Overview counts match the old page; the CEO
+   block shows the Nov 30 record; Questions shows the carried-over open ones.
+5. Darryl points the tasks at VCoS (`Authorization: Bearer CC_SERVICE_TOKEN`, base URL
+   `https://vcos-ramprate.netlify.app/api/briefing`), updates the digest query to
+   `status == "open" && meetingId <= today` (carry-over), and stops using `questionsDue`.
+6. One full cycle (prepare, refresh, digest) against VCoS, then he retires the old page and his
+   two old Slack notices, and replaces old links with `/command-centre/overview`.
