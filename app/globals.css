@@ -379,6 +379,7 @@
   .ad-pill.amber { @apply bg-[#FFFAEB] text-[#93370D]; }
   .ad-pill.green { @apply bg-[#ECFDF3] text-[#05603A]; }
   .ad-pill.gray { @apply bg-[#F2F4F7] text-[#344054]; }
+  .ad-pill.blue { @apply bg-[#EFF8FF] text-[#1849A9]; }
   .ad-pill.manual { @apply border border-dashed border-[#067647]; }
   .ad-count { @apply text-[13px] font-extrabold rounded-full px-3 py-1.5; }
   .ad-filter {

@@ -2,16 +2,18 @@
 
 // Admin dashboard (Nov 2026 redesign). Shown to admin/owner logins only;
 // everyone else keeps the original dashboard in app/page.tsx. Page order:
-// banner → Organisation & team (tiles, weekly reports + company goals, team
-// workload + task split, priority tasks) → My work. Every figure is live:
-// ClickUp snapshot, weekly_reports (+ Slack for hand-posted reports), WebWork.
+// banner → CEO Command Centre block → Organisation & team (tiles, weekly
+// reports, team workload + task split, overdue by owner / coming up /
+// connected systems, priority tasks) → My work. Company goals moved to
+// Command Centre > Overview (Darryl's handoff, phase 3). Every figure is live:
+// ClickUp snapshot, weekly_reports (+ Slack for hand-posted reports), WebWork,
+// /api/briefing/overview, /api/cache-health.
 import Spinner from "@/components/Spinner";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { FiArrowRight, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { ShareSlackButton } from "@/components/ShareButtons";
 import StaleBadge from "@/components/StaleBadge";
-import OkrProgress, { type OKR } from "@/components/OkrProgress";
 import { CLICKUP_PERSONAL_TASK_LISTS, CLICKUP_WORKSPACE_URL } from "@/lib/constants";
 import { reportDeadlinePassed } from "@/lib/report-status";
 import { fmtWeekRange } from "@/lib/week-utils";
@@ -20,6 +22,8 @@ import ReportsTracker, { trackerRows } from "./ReportsTracker";
 import TeamWorkload from "./TeamWorkload";
 import TaskSplit from "./TaskSplit";
 import UrgentTasks from "./UrgentTasks";
+import CeoCommandCentre from "./CeoCommandCentre";
+import { ComingUp, ConnectedSystems, OverdueByOwner } from "./WeekCards";
 import { onTimePct, statsFor, type DashMember, type DashReport } from "./types";
 
 const QUICK_ACTIONS = [
@@ -36,9 +40,6 @@ export default function AdminDashboard(props: {
   clickup: ClickUpData | null;
   webwork: { members: WebWorkMember[] } | null;
   reports: DashReport[];
-  okrs: OKR[];
-  canEditOkrs: boolean;
-  onSaveOkr: (id: string, pct: number, note: string) => Promise<boolean>;
   monday: Date;
   isCurrentWeek: boolean;
   onPrevWeek: () => void;
@@ -98,6 +99,13 @@ export default function AdminDashboard(props: {
       hint: filed === owed && owed > 0 ? "Everyone has filed" : "Filed so far · see who is missing below",
     },
     {
+      href: "#workload",
+      label: "Open tasks",
+      value: dash(total),
+      pill: { t: "ClickUp", c: "gray" },
+      hint: "Open tasks across the team",
+    },
+    {
       href: "#priority",
       label: "Urgent tasks",
       value: dash(urgent),
@@ -148,7 +156,7 @@ export default function AdminDashboard(props: {
     <div className="ad">
       <section className="ad-band">
         <div className="min-w-0 flex-[1_1_420px]">
-          <div className="eyebrow">Command centre · Week of {weekLabel}</div>
+          <div className="eyebrow">This week · Week of {weekLabel}</div>
           <h1>
             {props.greeting}
             {firstName ? `, ${firstName}` : ""}
@@ -203,11 +211,13 @@ export default function AdminDashboard(props: {
         </div>
       </section>
 
+      <CeoCommandCentre />
+
       <div className="ad-divider">
         <h2>Organisation &amp; team</h2>
       </div>
 
-      <section aria-label="Week at a glance" className="ad-tiles">
+      <section aria-label="Week at a glance" className="ad-tiles xl:grid-cols-5">
         {tiles.map((k) => (
           <Link key={k.label} href={k.href} className="ad-tile">
             <div className="flex justify-between items-center gap-2 flex-wrap">
@@ -228,18 +238,17 @@ export default function AdminDashboard(props: {
           loading={reportsLoading}
           onChanged={props.onReportsChanged}
         />
-        <section className="ad-card flex-[1_1_320px] px-5 sm:px-6 py-5">
-          <h2 className="m-0 mb-1 text-lg font-extrabold">Company goals</h2>
-          <p className="m-0 mb-3 text-[13px] text-[#475467]">
-            {props.okrs.filter((o) => o.pct < 70).length} of {props.okrs.length} are behind or need watching
-          </p>
-          <OkrProgress okrs={props.okrs} canEdit={props.canEditOkrs} onSave={props.onSaveOkr} />
-        </section>
       </div>
 
       <div className="flex flex-wrap gap-6 items-start">
         <TeamWorkload members={members} clickup={clickup} loading={loading} />
         <TaskSplit clickup={clickup} loading={loading} />
+      </div>
+
+      <div className="flex flex-wrap gap-6 items-start">
+        <OverdueByOwner members={members} clickup={clickup} loading={loading} />
+        <ComingUp />
+        <ConnectedSystems />
       </div>
 
       <UrgentTasks tasks={clickup?.urgentDetails ?? []} loading={loading} />

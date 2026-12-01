@@ -76,3 +76,24 @@ waiting, questions). Meeting ids are the meeting date, `YYYY-MM-DD`; every other
   `{ ok: false, status, error, version? }`).
 - Self-test (fake table, never touches Supabase): `node scripts/briefing-versions.selftest.mjs`.
 - `CC_SERVICE_TOKEN` must be set in Netlify (and `.env` locally) before the jobs can use Bearer.
+
+## Phase 3: Dashboard block and Company goals (2026-12-02)
+
+Darryl's handoff (`vcos-command-centre-handoff`, docs/01 §2 and §3, docs/06 phase 3).
+
+- **`GET /api/briefing/overview`** (`app/api/briefing/overview/route.ts`, `lib/briefing-overview.ts`):
+  counts by health, emails with no reply / late, open questions for the meeting, the top 4 entries
+  (`byEntryRank`) and the top 4 `noreply` audit rows (oldest first). It summarises the record the
+  Command Centre opens by default (newest meeting by date) using `lib/briefing-view.ts`, so the
+  numbers always match the Command Centre page. Signed-in users or the service key (allowed in
+  `middleware.ts`). Read-only.
+- **Dashboard** (`components/dashboard/CeoCommandCentre.tsx`, `WeekCards.tsx`): teal "CEO Command
+  Centre" block on both the admin and the normal Dashboard (shown to everyone: Darryl's open
+  decision 1 is still open), "This week" heading, an "Open tasks" tile, and the cards Overdue by
+  owner (ClickUp per person), Coming up (next 7 days, PT) and Connected systems
+  (`/api/cache-health?include=analytics`; the `include` row is read-only and not on the Systems page).
+- **Company goals** moved off both Dashboards to Command Centre > Overview
+  (`components/briefing/CompanyGoals.tsx`): one tile per goal with the `okrStatus()` pill
+  (On track 70%+, Watch 40 to 69%, Behind under 40%). The owner can still update goals there.
+- Not in phase 3: the "I have no questions" button and check-in chips (phase 4, check-ins).
+- Until the phase 7 import, the newest VCoS record is 2026-10-19, so the block shows that record.

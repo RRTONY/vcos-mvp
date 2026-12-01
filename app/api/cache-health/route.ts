@@ -84,6 +84,27 @@ export async function GET(req: NextRequest) {
     };
   });
 
+  // ?include=analytics adds one read-only "Analytics" row (newest of the
+  // per-site analytics-* caches) for the Dashboard's Connected systems card.
+  // Not in SOURCES on purpose: it has no refresh action on the Systems page.
+  if (req.nextUrl.searchParams.get("include") === "analytics") {
+    const analytics = (rows ?? [])
+      .filter((r) => String(r.source).startsWith("analytics-") && r.fetched_at)
+      .sort((a, b) => String(b.fetched_at).localeCompare(String(a.fetched_at)))[0];
+    health.push(
+      analytics
+        ? {
+            source: "analytics",
+            label: "Analytics",
+            fetched_at: analytics.fetched_at,
+            age_minutes: Math.round((Date.now() - new Date(analytics.fetched_at).getTime()) / 60000),
+            consecutive_failures: analytics.consecutive_failures ?? 0,
+            last_error: analytics.last_error ?? null,
+            health: computeHealth(analytics.fetched_at, analytics.consecutive_failures ?? 0),
+          }
+        : { source: "analytics", label: "Analytics", fetched_at: null, age_minutes: null, consecutive_failures: 0, last_error: null, health: "never" },
+    );
+  }
   return NextResponse.json({ health });
 }
 

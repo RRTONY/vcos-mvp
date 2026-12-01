@@ -12,7 +12,7 @@ export interface OKR {
 }
 
 /** Plain-language status for a percentage, with matching colours. */
-function status(pct: number) {
+export function okrStatus(pct: number) {
   if (pct >= 70) return { label: "On track", pill: "green", bar: "bg-success" };
   if (pct >= 40) return { label: "Watch", pill: "amber", bar: "bg-warning" };
   return { label: "Behind", pill: "red", bar: "bg-danger" };
@@ -31,7 +31,7 @@ function OkrRow({
   const [pct, setPct] = useState(okr.pct);
   const [note, setNote] = useState(okr.note ?? "");
   const [saving, setSaving] = useState(false);
-  const s = status(okr.pct);
+  const s = okrStatus(okr.pct);
 
   async function save() {
     setSaving(true);

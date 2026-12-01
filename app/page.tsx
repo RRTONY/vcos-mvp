@@ -15,7 +15,7 @@ import {
 } from "@/lib/constants";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import PriorityTasks from "@/components/PriorityTasks";
-import OkrProgress, { type OKR } from "@/components/OkrProgress";
+import CeoCommandCentre from "@/components/dashboard/CeoCommandCentre";
 import {
   reportState,
   type ReportState,
@@ -264,10 +264,9 @@ export default function DashboardPage() {
     );
     setGreeting(h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening");
   }, []);
-  const [okrs, setOkrs] = useState<OKR[]>([]);
   const { refreshKey, freshClickUp, liveClickUp } = useRefresh();
   const prevKey = useRef(refreshKey);
-  const { isOwner, isAdmin, me } = useMe();
+  const { isAdmin, me } = useMe();
   const [selectedMonday, setSelectedMonday] = useState<Date>(() =>
     getMostRecentMonday(new Date()),
   );
@@ -302,25 +301,8 @@ export default function DashboardPage() {
         },
       )
       .catch(() => {});
-    fetch("/api/okrs", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data: OKR[]) => {
-        if (Array.isArray(data)) setOkrs(data);
-      })
-      .catch(() => {});
   }, []);
 
-  async function saveOkr(id: string, pct: number, note: string) {
-    const res = await fetch("/api/okrs", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, pct, note }),
-    });
-    if (!res.ok) return false;
-    const updated = await res.json();
-    setOkrs((prev) => prev.map((o) => (o.id === id ? { ...o, ...updated } : o)));
-    return true;
-  }
 
 
   const load = useCallback(
@@ -656,9 +638,6 @@ export default function DashboardPage() {
         clickup={clickup}
         webwork={webwork}
         reports={weeklyReports}
-        okrs={okrs}
-        canEditOkrs={isOwner}
-        onSaveOkr={saveOkr}
         monday={selectedMonday}
         isCurrentWeek={isCurrentWeek}
         onPrevWeek={() => setSelectedMonday((d) => shiftWeeks(d, -1))}
@@ -733,6 +712,11 @@ export default function DashboardPage() {
           </div>
         </div>
       </section>
+
+      {/* CEO Command Centre (Darryl's handoff, phase 3): shown to everyone */}
+      <div className="mb-6">
+        <CeoCommandCentre />
+      </div>
 
       {/* The four numbers that matter - each opens the detail */}
       <div className="kpi-grid">
@@ -836,7 +820,7 @@ export default function DashboardPage() {
           })}
         </div>
 
-      {/* Task breakdown + OKRs */}
+      {/* Task breakdown (Company goals moved to Command Centre > Overview) */}
       <div className="grid gap-5 lg:grid-cols-2 items-start mb-8">
         <section className="panel">
           <h2 className="panel-title">
@@ -854,10 +838,6 @@ export default function DashboardPage() {
           ) : (
             <p className="text-sm text-ink3">No task data</p>
           )}
-        </section>
-        <section className="panel">
-          <h2 className="panel-title">OKR progress</h2>
-          <OkrProgress okrs={okrs} canEdit={isOwner} onSave={saveOkr} />
         </section>
       </div>
 

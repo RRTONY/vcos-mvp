@@ -22,7 +22,10 @@ export async function middleware(req: NextRequest) {
   }
   // Scheduled Briefing Room jobs authenticate with their own key; the route
   // itself re-checks it before granting automation access.
-  if (pathname === "/api/briefing" && isServiceRequest(req.headers)) {
+  if (
+    (pathname === "/api/briefing" || pathname === "/api/briefing/overview") &&
+    isServiceRequest(req.headers)
+  ) {
     return passThrough();
   }
 
