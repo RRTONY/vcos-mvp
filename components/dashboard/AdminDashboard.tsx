@@ -23,6 +23,7 @@ import TeamWorkload from "./TeamWorkload";
 import TaskSplit from "./TaskSplit";
 import UrgentTasks from "./UrgentTasks";
 import CeoCommandCentre from "./CeoCommandCentre";
+import CheckinBanner from "./CheckinBanner";
 import { ComingUp, ConnectedSystems, OverdueByOwner } from "./WeekCards";
 import { onTimePct, statsFor, type DashMember, type DashReport } from "./types";
 
@@ -154,6 +155,7 @@ export default function AdminDashboard(props: {
 
   return (
     <div className="ad">
+      <CheckinBanner />
       <section className="ad-band">
         <div className="min-w-0 flex-[1_1_420px]">
           <div className="eyebrow">This week · Week of {weekLabel}</div>

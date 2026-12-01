@@ -121,3 +121,23 @@ Darryl's handoff (docs/01 §4, docs/02 "questions" + "checkins", docs/06 phase 4
   the reminder window, `showDashboardStrip`, until the person has answered).
 - Not in phase 4: the Slack DM to Tony for "Needs an answer before the meeting" (phase 6,
   reminders), the report prompt and the Wednesday pop-up (phase 5).
+
+## Phase 5: "Any questions for Tony?" prompts (2026-12-02)
+
+Darryl's handoff (docs/01 §5-6, wording docs/05). All use `promptMode()` from `lib/cycle.ts`, the
+person's check-in (`hooks/useCheckins.ts`) and only show to people on the check-in roster
+(`inRoster` from `GET /api/briefing/checkins`).
+
+- **After the weekly report** (`app/submit/page.tsx` + `components/briefing/QuestionPrompt.tsx`
+  variant "report"): card above the success message, Friday 00:00 to Monday 12:00 PT for the
+  Monday meeting, only when you submit **your own** report (an admin filing for someone else would
+  otherwise record their own check-in for it). "No questions this week" records `none`
+  (source `report`); "Yes" opens the Questions tab.
+- **Wednesday pop-up** (`components/briefing/WednesdayCheckin.tsx`, mounted in `AppShell`):
+  Wednesday 00:00 to Thursday 12:00 PT (follows a moved meeting), until answered. Not shown on the
+  Questions tab. Only answering closes it, plus an admin-only Skip that records nothing and lasts
+  for the browser session (`sessionStorage`).
+- **Dashboard banner** (`components/dashboard/CheckinBanner.tsx`, both Dashboards): the same
+  window, non-blocking, until answered.
+- Test trick: Playwright's `page.clock.setFixedTime()` moves the browser into the window; the
+  server's next meeting comes from the real date.

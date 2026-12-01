@@ -1,5 +1,6 @@
 // Check-ins for Questions for Tony (Darryl's handoff, phase 4, docs/03).
-//   GET  [?meetingId=YYYY-MM-DD]  → { meeting, mine, all? }   all = roster with each
+//   GET  [?meetingId=YYYY-MM-DD]  → { meeting, mine, inRoster, all? }   inRoster = this
+//        person is asked each cycle (prompts only show to them). all = roster with each
 //        person's check-in or "not yet" (admins only). Default meeting: the next one.
 //   POST { status: "none", source }  → the signed-in person's check-in for the next
 //        meeting. ("asked" is recorded by sending a question.)
@@ -30,14 +31,15 @@ export async function GET(req: NextRequest) {
     if (asked && !/^\d{4}-\d{2}-\d{2}$/.test(asked)) return fail("Invalid meetingId", 400);
     const meeting = await currentNextMeeting();
     const meetingId = asked ?? meeting.id;
-    const mine = await getCheckin(meetingId, username.toLowerCase());
-    if (!isManager(role)) return NextResponse.json({ meeting, meetingId, mine });
-    const [roster, saved] = await Promise.all([checkinRoster(), listCheckins(meetingId)]);
+    const [mine, roster] = await Promise.all([getCheckin(meetingId, username.toLowerCase()), checkinRoster()]);
+    const inRoster = roster.some((p) => p.key === username.toLowerCase());
+    if (!isManager(role)) return NextResponse.json({ meeting, meetingId, mine, inRoster });
+    const saved = await listCheckins(meetingId);
     const byKey = new Map(saved.map((c) => [c.userKey, c]));
     const all = roster.map(
       (p) => byKey.get(p.key) ?? { meetingId, userKey: p.key, name: p.name, status: "not yet" as const, source: null, count: 0, at: null },
     );
-    return NextResponse.json({ meeting, meetingId, mine, all });
+    return NextResponse.json({ meeting, meetingId, mine, inRoster, all });
   } catch (e) {
     return fail((e as Error).message, 500);
   }

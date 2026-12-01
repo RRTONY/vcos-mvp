@@ -8,6 +8,9 @@ import { useRefresh } from "@/components/RefreshContext";
 import { FiCheck, FiExternalLink } from "react-icons/fi";
 import TaskDetailModal from "@/components/TaskDetailModal";
 import Spinner from "@/components/Spinner";
+import QuestionPrompt from "@/components/briefing/QuestionPrompt";
+import { useCheckins } from "@/hooks/useCheckins";
+import { promptMode } from "@/lib/cycle";
 import WeekCalendar from "@/components/WeekCalendar";
 import RichTextEditor from "@/components/RichTextEditor";
 import { bucketFor } from "@/lib/due-buckets";
@@ -138,6 +141,10 @@ export default function SubmitPage() {
   const [submitting, setSubmitting] = useState(false);
   const [analysis, setAnalysis] = useState<AiAnalysis | null>(null);
   const [submittedName, setSubmittedName] = useState("");
+  const [submittedWeek, setSubmittedWeek] = useState("");
+  // "Any questions for Tony?" after your own report (Darryl's handoff, phase 5).
+  const checkins = useCheckins();
+  const [promptDone, setPromptDone] = useState(false);
   const [teamNames, setTeamNames] = useState<string[]>([]);
   const [draftRestored, setDraftRestored] = useState(false);
   const [selectedMonday, setSelectedMonday] =
@@ -432,6 +439,8 @@ export default function SubmitPage() {
       const data = await res.json();
       if (data.success) {
         setSubmittedName(name);
+        setSubmittedWeek(weekLabel(selectedMonday));
+        setPromptDone(false);
         setAnalysis(data.analysis ?? null);
         toast(`✓ Report submitted for ${name}`);
         if (data.clickup_sync_failed?.length)
@@ -455,8 +464,26 @@ export default function SubmitPage() {
   }
 
   if (analysis || submittedName) {
+    // Only for your own report (an admin filing for someone else would record
+    // their own check-in), only for the check-in roster, Friday to Monday noon PT.
+    const showPrompt =
+      !promptDone &&
+      !!checkins.meeting &&
+      checkins.inRoster &&
+      !!me?.fullName &&
+      submittedName === me.fullName &&
+      promptMode({ meeting: checkins.meeting, hasCheckin: checkins.answered, justSubmittedReport: true }) === "report";
     return (
       <div className="space-y-4">
+        {showPrompt && checkins.meeting && (
+          <QuestionPrompt
+            variant="report"
+            meeting={checkins.meeting}
+            checkins={checkins}
+            weekLabel={submittedWeek}
+            onDone={() => setPromptDone(true)}
+          />
+        )}
         <div className="alert alert-green">
           <FiCheck className="w-4 h-4 shrink-0 mt-0.5" />
           <span>
