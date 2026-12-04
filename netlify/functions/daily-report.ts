@@ -1,7 +1,12 @@
 import type { Config } from '@netlify/functions'
+import { isPacificHour } from '../../lib/pacific-time'
 
-// Runs daily at 8 AM PDT (15:00 UTC) / 8 AM PST (16:00 UTC in winter)
+// Runs daily at 7 AM Pacific, all year: scheduled at both 14:00 and 15:00 UTC,
+// and the hour that is not 7 AM Pacific skips.
 export default async function handler() {
+  if (!isPacificHour(7)) {
+    return new Response('Not 7 AM Pacific, skipping.', { status: 200 })
+  }
   const baseUrl = (process.env.NEXT_PUBLIC_URL ?? process.env.URL ?? '').replace(/\/$/, '')
   const secret = process.env.CRON_SECRET ?? ''
 
@@ -24,5 +29,5 @@ export default async function handler() {
 }
 
 export const config: Config = {
-  schedule: '0 14 * * *',  // 7 AM PDT (UTC-7). Change to 0 15 * * * in winter (PST)
+  schedule: '0 14,15 * * *',  // 7 AM PDT or PST; the handler skips the other hour
 }
