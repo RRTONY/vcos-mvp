@@ -3,13 +3,17 @@
  * Generates the /gm brief and posts it to Slack each weekday morning, so the
  * team gets it before anyone opens the app.
  *
- * Schedule: 7:15 AM PDT (14:15 UTC), Mon–Fri - runs just after the hourly
- *           cron-refresh so it works off fresh data.
+ * Schedule: 7:15 AM Pacific, Mon–Fri, all year (PDT and PST) - runs just after
+ *           the 7:00 cron-refresh so it works off fresh data.
  * Trigger:  Netlify Scheduled Functions → POST /api/cron/morning-brief
  */
 import type { Config } from "@netlify/functions";
+import { isPacificHour } from "../../lib/pacific-time";
 
 export default async function handler() {
+  if (!isPacificHour(7)) {
+    return new Response("Not 7 AM Pacific, skipping.", { status: 200 });
+  }
   const baseUrl = (
     process.env.NEXT_PUBLIC_URL ??
     process.env.URL ??
@@ -37,6 +41,7 @@ export default async function handler() {
 }
 
 export const config: Config = {
-  // 14:15 UTC = 7:15 AM PDT (UTC-7). Change to 15:15 UTC in winter (PST).
-  schedule: "15 14 * * 1-5",
+  // 14:15 UTC = 7:15 AM PDT, 15:15 UTC = 7:15 AM PST; the handler skips the
+  // one that is not 7 AM Pacific, so no manual change at daylight saving.
+  schedule: "15 14,15 * * 1-5",
 };
