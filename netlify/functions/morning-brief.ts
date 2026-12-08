@@ -9,11 +9,13 @@
  */
 import type { Config } from "@netlify/functions";
 import { isPacificHour } from "../../lib/pacific-time";
+import { runJob } from "../../lib/job-alerts";
 
 export default async function handler() {
   if (!isPacificHour(7)) {
     return new Response("Not 7 AM Pacific, skipping.", { status: 200 });
   }
+  return runJob("morning-brief", async () => {
   const baseUrl = (
     process.env.NEXT_PUBLIC_URL ??
     process.env.URL ??
@@ -38,6 +40,7 @@ export default async function handler() {
     JSON.stringify(data),
   );
   return new Response(JSON.stringify(data), { status: res.status });
+  });
 }
 
 export const config: Config = {

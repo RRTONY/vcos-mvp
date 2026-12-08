@@ -8,6 +8,7 @@
  */
 import type { Config } from "@netlify/functions";
 import { isPacificHour } from "../../lib/pacific-time";
+import { runJob } from "../../lib/job-alerts";
 
 const SOURCES = [
   "clickup-tasks",
@@ -26,6 +27,7 @@ export default async () => {
   if (!isPacificHour(7)) {
     return new Response("Not 7 AM Pacific, skipping.", { status: 200 });
   }
+  return runJob("cron-refresh", async () => {
   const base = process.env.NEXT_PUBLIC_URL ?? process.env.URL;
   const secret = process.env.CRON_SECRET;
 
@@ -47,6 +49,9 @@ export default async () => {
     ),
   );
 
+  const failed = results.filter(
+    (r) => r.status === "rejected" || r.value.status >= 400,
+  ).length;
   const log = results.map((r, i) => {
     const name = SOURCES[i];
     if (r.status === "fulfilled") return `${name}: ${r.value.status}`;
@@ -54,7 +59,10 @@ export default async () => {
   });
 
   console.log("[cron-refresh]", new Date().toISOString(), log.join(" | "));
-  return new Response(JSON.stringify({ ok: true, log }), { status: 200 });
+  return new Response(JSON.stringify({ ok: failed === 0, failed, log }), {
+    status: failed === 0 ? 200 : 502,
+  });
+  });
 };
 
 export const config: Config = {
