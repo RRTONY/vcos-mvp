@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { ALERT_CHANNEL, ALERT_TAG } from "../lib/job-alerts.ts";
+import { clean, strip } from "../lib/clean-text.ts";
 
 type Spec = {
   title: string;
@@ -37,7 +38,8 @@ function walk(suite: Suite, site: string, out: Failure[], counts: { n: number; b
       const att = last?.attachments?.find((a) => a.name === "failures" && a.body);
       if (att?.body) {
         try {
-          reasons = JSON.parse(Buffer.from(att.body, "base64").toString("utf8"));
+          const parsed: unknown = JSON.parse(Buffer.from(att.body, "base64").toString("utf8"));
+          if (Array.isArray(parsed)) reasons = parsed.filter((r): r is string => typeof r === "string");
         } catch {
           /* fall through */
         }
@@ -65,8 +67,8 @@ export function buildSummary(resultsFile: string) {
       : `:large_green_circle: Site monitor: all ${counts.n} checks passed`,
   );
   for (const f of failures) {
-    lines.push(`*${f.site}* ${f.check}`);
-    for (const r of f.reasons.slice(0, 5)) lines.push(`  - ${r.slice(0, 220)}`);
+    lines.push(`*${clean(f.site)}* ${clean(f.check)}`);
+    for (const r of f.reasons.slice(0, 5)) lines.push(`  - ${clean(r)}`);
     if (f.reasons.length > 5) lines.push(`  - ...and ${f.reasons.length - 5} more`);
   }
   // Per-site record for the /systems "Websites" section (stored in vcos_api_cache, source "site-monitor").
@@ -75,11 +77,11 @@ export function buildSummary(resultsFile: string) {
     sites: Object.entries(counts.bySite).map(([site, total]) => {
       const fs_ = failures.filter((f) => f.site === site);
       return {
-        site,
+        site: strip(site),
         total,
         failed: fs_.length,
         ok: total - fs_.length,
-        failures: fs_.map((f) => ({ page: f.check, reasons: f.reasons.slice(0, 5).map((r) => r.slice(0, 220)) })),
+        failures: fs_.slice(0, 50).map((f) => ({ page: strip(f.check), reasons: f.reasons.slice(0, 5).map((r) => strip(r)) })),
       };
     }),
   };

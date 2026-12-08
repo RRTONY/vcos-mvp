@@ -1,6 +1,7 @@
 import { test, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
+import { clean } from "../lib/clean-text";
 
 type Site = { site: string; url: string; pages: string[]; forms: unknown[] };
 
@@ -110,7 +111,7 @@ for (const site of sites) {
             await context.close();
           }
 
-          const unique = Array.from(new Set(failures));
+          const unique = Array.from(new Set(failures.map((f) => clean(f, 400))));
           await testInfo.attach("failures", {
             body: JSON.stringify(unique),
             contentType: "application/json",
@@ -162,11 +163,12 @@ for (const site of sites) {
           }
         }),
       );
+      const cleaned = Array.from(new Set(failures.map((f) => clean(f, 400))));
       await testInfo.attach("failures", {
-        body: JSON.stringify(failures),
+        body: JSON.stringify(cleaned),
         contentType: "application/json",
       });
-      if (failures.length) throw new Error(failures.join("\n"));
+      if (cleaned.length) throw new Error(cleaned.join("\n"));
     });
   });
 }

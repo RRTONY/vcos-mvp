@@ -121,6 +121,7 @@ export default function SystemRow({
             <option value="green">Online</option>
             <option value="amber">Degraded</option>
             <option value="red">Down</option>
+            <option value="unknown">Unknown</option>
           </select>
           <input
             value={editDetail}

@@ -10,7 +10,8 @@
     "test": "node --test tests/*.test.mts",
     "typecheck": "tsc --noEmit -p .",
     "monitor": "playwright test; node monitor/report.ts",
-    "monitor:dry": "playwright test; node monitor/report.ts --dry-run"
+    "monitor:dry": "playwright test; node monitor/report.ts --dry-run",
+    "monitor:selftest": "node monitor/selftest.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.90.0",

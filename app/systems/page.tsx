@@ -170,7 +170,7 @@ export default function SystemsPage() {
   const [lastChecked, setLastChecked] = useState("");
   const [cacheHealth, setCacheHealth] = useState<HealthRow[]>([]);
   const [refreshing, setRefreshing] = useState<string | null>(null);
-  const [siteRun, setSiteRun] = useState<{ run: SiteRun | null; stale: boolean } | null>(null);
+  const [siteRun, setSiteRun] = useState<{ run: SiteRun | null; stale: boolean; error?: boolean } | null>(null);
   const { refreshKey } = useRefresh();
   const { isAdmin } = useMe();
 
@@ -183,9 +183,12 @@ export default function SystemsPage() {
 
   useEffect(() => {
     fetch("/api/site-monitor", { cache: "no-store" })
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
       .then((d) => setSiteRun({ run: d.run ?? null, stale: !!d.stale }))
-      .catch(() => setSiteRun({ run: null, stale: true }));
+      .catch(() => setSiteRun({ run: null, stale: true, error: true }));
     Promise.all([
       fetch("/api/systems-status", { cache: "no-store" })
         .then((r) => r.json())
@@ -268,6 +271,7 @@ export default function SystemsPage() {
     green: systems.filter((x) => x.status === "green").length,
     amber: systems.filter((x) => x.status === "amber").length,
     red: systems.filter((x) => x.status === "red").length,
+    unknown: systems.filter((x) => x.status === "unknown").length,
   };
 
   return (
@@ -282,6 +286,7 @@ export default function SystemsPage() {
             {counts.green > 0 && <span className="pill green">{counts.green} online</span>}
             {counts.amber > 0 && <span className="pill amber">{counts.amber} degraded</span>}
             {counts.red > 0 && <span className="pill red">{counts.red} down</span>}
+            {counts.unknown > 0 && <span className="pill slate">{counts.unknown} unknown</span>}
             {lastChecked && <span className="text-sm text-ink4 ml-1">Checked {lastChecked}</span>}
           </div>
         )}
@@ -331,6 +336,8 @@ export default function SystemsPage() {
             </div>
             {siteRun === null ? (
               <SkeletonRows rows={3} className="px-2 pb-3" />
+            ) : siteRun.error ? (
+              <p className="px-2 py-3 text-sm text-ink3">Could not load site checks.</p>
             ) : !siteRun.run ? (
               <p className="px-2 py-3 text-sm text-ink3">No monitor run recorded yet.</p>
             ) : (
@@ -351,7 +358,7 @@ export default function SystemsPage() {
                       <ul className="mt-2 grid gap-1 text-sm text-danger-dark">
                         {site.failures.map((f, i) => (
                           <li key={i} className="break-words">
-                            <span className="font-semibold">{f.page}</span>: {f.reasons[0]?.slice(0, 160)}
+                            <span className="font-semibold">{f.page}</span>: {f.reasons[0]?.slice(0, 160)}{(f.reasons[0]?.length ?? 0) > 160 ? "…" : ""}
                             {f.reasons.length > 1 ? ` (+${f.reasons.length - 1} more)` : ""}
                           </li>
                         ))}
