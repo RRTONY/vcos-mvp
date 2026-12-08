@@ -17,3 +17,8 @@ npm-debug.log*
 # OS
 .DS_Store
 Thumbs.db
+
+# site monitor output
+monitor/results.json
+test-results/
+playwright-report/

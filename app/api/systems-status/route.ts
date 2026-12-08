@@ -5,7 +5,7 @@ import { getSupabase } from "@/lib/supabase";
 import { COOKIE_NAME, verifySession } from "@/lib/auth";
 import { CACHE_TTL_SYSTEMS_MS } from "@/lib/constants";
 
-type Status = "green" | "amber" | "red";
+type Status = "green" | "amber" | "red" | "unknown";
 
 // Systems that are manually managed - stored in Supabase system_statuses table
 const MANUAL_SYSTEM_KEYS = [
@@ -20,9 +20,10 @@ const MANUAL_SYSTEM_KEYS = [
 ];
 
 const MANUAL_DEFAULTS: Record<string, { status: Status; detail: string }> = {
-  Gmail: { status: "green", detail: "Operational" },
+  // Not connected: nothing checks them, so never claim "Operational" (live-data rule)
+  Gmail: { status: "unknown", detail: "Not connected" },
   "BILL.com": { status: "green", detail: "Operational" },
-  QuickBooks: { status: "green", detail: "Operational" },
+  QuickBooks: { status: "unknown", detail: "Not connected" },
   Bitwarden: { status: "green", detail: "Operational" },
   Braintrust: { status: "green", detail: "Operational" },
   "Email Meter": { status: "green", detail: "Operational" },

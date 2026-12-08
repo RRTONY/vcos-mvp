@@ -27,7 +27,7 @@ import { useMe } from "@/hooks/useMe";
 import { CLICKUP_WORKSPACE_URL } from "@/lib/constants";
 import type { HealthRow } from "@/app/api/cache-health/route";
 
-type Status = "green" | "amber" | "red";
+type Status = "green" | "amber" | "red" | "unknown";
 
 interface SystemStatus {
   system: string;
@@ -55,7 +55,7 @@ const STATIC_SYSTEMS: SystemStatus[] = [
   },
   {
     system: "Gmail",
-    status: "green",
+    status: "unknown",
     detail: "",
     url: "https://mail.google.com",
   },
@@ -73,7 +73,7 @@ const STATIC_SYSTEMS: SystemStatus[] = [
   },
   {
     system: "QuickBooks",
-    status: "green",
+    status: "unknown",
     detail: "",
     url: "https://qbo.intuit.com",
   },
@@ -109,6 +109,23 @@ const STATIC_SYSTEMS: SystemStatus[] = [
   },
   { system: "Manus/AI", status: "green", detail: "", url: "https://manus.im" },
 ];
+
+interface SiteRun {
+  runAt: string;
+  sites: {
+    site: string;
+    total: number;
+    ok: number;
+    failed: number;
+    failures: { page: string; reasons: string[] }[];
+  }[];
+}
+
+// Green: no failed checks. Amber: a few failed (under a quarter). Red: many failed.
+function siteLevel(failed: number, total: number): "green" | "amber" | "red" {
+  if (failed === 0) return "green";
+  return failed / Math.max(total, 1) < 0.25 ? "amber" : "red";
+}
 
 const SYSTEMS_TABS = [
   { id: "status", label: "Status" },
@@ -153,6 +170,7 @@ export default function SystemsPage() {
   const [lastChecked, setLastChecked] = useState("");
   const [cacheHealth, setCacheHealth] = useState<HealthRow[]>([]);
   const [refreshing, setRefreshing] = useState<string | null>(null);
+  const [siteRun, setSiteRun] = useState<{ run: SiteRun | null; stale: boolean } | null>(null);
   const { refreshKey } = useRefresh();
   const { isAdmin } = useMe();
 
@@ -164,6 +182,10 @@ export default function SystemsPage() {
   }
 
   useEffect(() => {
+    fetch("/api/site-monitor", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => setSiteRun({ run: d.run ?? null, stale: !!d.stale }))
+      .catch(() => setSiteRun({ run: null, stale: true }));
     Promise.all([
       fetch("/api/systems-status", { cache: "no-store" })
         .then((r) => r.json())
@@ -197,7 +219,7 @@ export default function SystemsPage() {
 
   async function handleSystemEdit(
     systemName: string,
-    newStatus: "green" | "amber" | "red",
+    newStatus: Status,
     newDetail: string,
   ) {
     const res = await fetch("/api/systems-status", {
@@ -294,6 +316,51 @@ export default function SystemsPage() {
                 }
               />
             ))}
+          </section>
+
+          <section className="panel !gap-0 !py-2 !px-3 sm:!px-4">
+            <div className="flex flex-wrap items-center gap-2 px-2 pt-3 pb-2">
+              <h2 className="panel-title">Websites</h2>
+              <span className="text-sm text-ink3 hidden sm:inline">Daily check of every site&apos;s key pages</span>
+              {siteRun?.run && (
+                <span className="text-sm text-ink4 sm:ml-auto w-full sm:w-auto">
+                  Last run {new Date(siteRun.run.runAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                  {siteRun.stale && <span className="pill amber ml-2">Stale</span>}
+                </span>
+              )}
+            </div>
+            {siteRun === null ? (
+              <SkeletonRows rows={3} className="px-2 pb-3" />
+            ) : !siteRun.run ? (
+              <p className="px-2 py-3 text-sm text-ink3">No monitor run recorded yet.</p>
+            ) : (
+              siteRun.run.sites.map((site) => {
+                const level = siteLevel(site.failed, site.total);
+                return (
+                  <div key={site.site} className="px-2 py-3 border-b border-sand4 last:border-0">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="font-bold text-ink min-w-0 break-all">{site.site}</span>
+                      <span className={`pill ${level} flex-shrink-0`}>
+                        {level === "green" ? "All good" : `${site.failed} failing`}
+                      </span>
+                      <span className="text-sm text-ink3 sm:ml-auto flex-shrink-0">
+                        {site.ok}/{site.total} ok
+                      </span>
+                    </div>
+                    {site.failures.length > 0 && (
+                      <ul className="mt-2 grid gap-1 text-sm text-danger-dark">
+                        {site.failures.map((f, i) => (
+                          <li key={i} className="break-words">
+                            <span className="font-semibold">{f.page}</span>: {f.reasons[0]?.slice(0, 160)}
+                            {f.reasons.length > 1 ? ` (+${f.reasons.length - 1} more)` : ""}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })
+            )}
           </section>
 
           <section className="panel !gap-0 !py-2 !px-3 sm:!px-4">

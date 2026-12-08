@@ -1,0 +1,38 @@
+[
+  {
+    "site": "tonygreenberg.com",
+    "url": "https://tonygreenberg.com",
+    "pages": ["/", "/about", "/blog", "/articles", "/assessments"],
+    "forms": []
+  },
+  {
+    "site": "ramprate.com",
+    "url": "https://ramprate.com",
+    "pages": ["/", "/about", "/expertise", "/proof", "/contact"],
+    "forms": []
+  },
+  {
+    "site": "psychedelicreadiness.com",
+    "url": "https://psychedelicreadiness.com",
+    "pages": ["/", "/about", "/faq", "/contact", "/facilitator-index"],
+    "forms": []
+  },
+  {
+    "site": "consciouscompute.org",
+    "url": "https://consciouscompute.org",
+    "pages": ["/"],
+    "forms": []
+  },
+  {
+    "site": "flow.tonygreenberg.com",
+    "url": "https://flow.tonygreenberg.com",
+    "pages": ["/", "/assessment", "/pricing", "/science", "/protocol"],
+    "forms": []
+  },
+  {
+    "site": "study.flow.tonygreenberg.com",
+    "url": "https://study.flow.tonygreenberg.com",
+    "pages": ["/", "/how-scoring-works", "/privacy"],
+    "forms": []
+  }
+]
