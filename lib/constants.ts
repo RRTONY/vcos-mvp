@@ -134,3 +134,6 @@ export const SEARCH_CONSOLE_SITES = [
   { id: "clarisseartist", label: "Clarisse Artist", property: "sc-domain:clarisseartist.com" },
 ] as const;
 export type SearchConsoleSiteId = (typeof SEARCH_CONSOLE_SITES)[number]["id"];
+
+// Owner-only preview of Tony's Value Returned page (opened from the header).
+export const VALUE_RETURNED_URL = "https://ceo-time-back-preview.eclecticexe.chatgpt.site/#betterment";

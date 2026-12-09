@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useRefresh } from "./RefreshContext";
+import ValueReturnedLink from "./ValueReturnedLink";
 import { useMe } from "@/hooks/useMe";
 import { ANALYTICS_SITES, X_ACCOUNTS, LINKEDIN_ACCOUNTS, SEARCH_CONSOLE_SITES } from "@/lib/constants";
 import { FiRefreshCw } from "react-icons/fi";
@@ -17,7 +18,7 @@ const HEADER_BG = {
 } as const;
 
 export default function Topbar() {
-  const { me } = useMe();
+  const { me, isAdmin } = useMe();
   const [dateStr, setDateStr] = useState("");
   const { triggerRefresh } = useRefresh();
   const [refreshing, setRefreshing] = useState(false);
@@ -150,6 +151,8 @@ export default function Topbar() {
             Live
           </span>
         </div>
+
+        <ValueReturnedLink isAdmin={isAdmin} />
 
         {/* Refresh */}
         <button
