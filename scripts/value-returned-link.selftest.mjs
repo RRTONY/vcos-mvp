@@ -95,7 +95,7 @@ await ok("a stale feed renders 'stale' with its last numbers, never 0; a missing
   const data = {
     clickup: VR.makeFeed("clickup", row({ totalTasks: 41, overdue: 9, assigneeStats: {} }, 30), now),
     fireflies: missing, slack: missing, webwork: missing,
-    ga4: [missing, missing, missing].slice(0, 3), searchConsole: [],
+    ga4: [missing, missing, missing], searchConsole: [missing, missing, missing],
   };
   const html = h(View, { data });
   assert.ok(html.includes('data-state="stale"') && html.includes("stale (30 h old)"));

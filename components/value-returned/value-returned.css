@@ -230,3 +230,4 @@
 .vr .big{font:700 1.6rem/1.1 Georgia,serif;color:var(--ink)}
 .vr .nm{background:repeating-linear-gradient(135deg,#e1d8c8,#e1d8c8 4px,#f7f2e9 4px,#f7f2e9 8px);display:inline-block;padding:2px 10px;border-radius:6px;color:var(--dim);font-size:.9rem;font-weight:700}
 .vr .feed-table{width:100%;border-collapse:collapse;font-size:.88rem;margin:.5rem 0}.vr .feed-table td,.vr .feed-table th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+.vr .kpi{background:none;border:0;box-shadow:none;padding:0;margin:0;border-radius:0}

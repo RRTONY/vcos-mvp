@@ -5,6 +5,7 @@ import type { Feed, ValueReturnedData } from "@/lib/value-returned";
 // Scoped to the .vr wrapper (value-returned.css, imported by the page) so the
 // rest of VCoS is unchanged. Look follows Tony's owner-only preview.
 
+const ymd = (d: string) => (/^\d{8}$/.test(d) ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d);
 const n = (v: number) => v.toLocaleString("en-US");
 const pt = (iso: string) =>
   new Date(iso).toLocaleString("en-US", {
@@ -147,13 +148,13 @@ export default function ValueReturnedView({ data }: { data: ValueReturnedData })
               <p><span className="big">{n(Math.round(sum((m) => m.totalHours) * 10) / 10)}</span> hours logged · {n(members.length)} people</p>
             </Card>
             {ga4.map((f, i) => (
-              <Card key={f.source} title={`GA4 · ${ANALYTICS_SITES[i].label}`} feed={f} period={f.data?.trend.length ? `${f.data.trend[0].date} to ${f.data.trend[f.data.trend.length - 1].date}` : "n/a"}>
-                <p><span className="big">{n(f.data?.trend.reduce((s, d) => s + d.sessions, 0) ?? 0)}</span> sessions in that range</p>
+              <Card key={f.source} title={`GA4 · ${ANALYTICS_SITES[i].label}`} feed={f} period={f.data?.trend?.length ? `${ymd(f.data.trend[0].date)} to ${ymd(f.data.trend[f.data.trend.length - 1].date)}` : "not recorded"}>
+                {f.data?.trend?.length ? <p><span className="big">{n(f.data.trend.reduce((s, d) => s + d.sessions, 0))}</span> sessions in that range</p> : <p><NotMeasured /> No daily trend in the snapshot.</p>}
               </Card>
             ))}
             {searchConsole.map((f, i) => (
-              <Card key={f.source} title={`Search Console · ${SEARCH_CONSOLE_SITES[i].label}`} feed={f} period={f.data ? `${f.data.from} to ${f.data.to}` : "n/a"}>
-                <p><span className="big">{n(f.data?.current.clicks ?? 0)}</span> clicks · <b>{n(f.data?.current.impressions ?? 0)}</b> impressions</p>
+              <Card key={f.source} title={`Search Console · ${SEARCH_CONSOLE_SITES[i].label}`} feed={f} period={f.data?.from && f.data?.to ? `${f.data.from} to ${f.data.to}` : "not recorded"}>
+                <p><span className="big">{n(f.data?.current?.clicks ?? 0)}</span> clicks · <b>{n(f.data?.current?.impressions ?? 0)}</b> impressions</p>
               </Card>
             ))}
           </div>
