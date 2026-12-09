@@ -272,18 +272,6 @@ export function Growth({ data }: D) {
         ) : <p><NotMeasured /> No cached snapshot yet.</p>}
         {sc && <Meta feed={sc} period={sc.data ? `${sc.data.from} to ${sc.data.to} vs the week before` : "n/a"} />}
       </div>
-      <div className="card thin">
-        <h3>Distribution and community</h3>
-        <p className="quiet">Native social connector not authenticated in this view. Accounts are links, not analytics. After reconnecting, chart reach → qualified visits → replies and show cost per qualified action.</p>
-        <div className="sources">
-          <a href="https://www.linkedin.com/in/tonygreenberg">Tony · LinkedIn</a>
-          <a href="https://www.linkedin.com/company/ramprate/">RampRate · LinkedIn</a>
-          <a href="https://www.linkedin.com/company/impactsoul/">ImpactSoul · LinkedIn</a>
-          <a href="https://x.com/ThinkTony">Tony · X</a>
-          <a href="https://linktr.ee/TonyG2">All published channels</a>
-          <a href="https://hub.supermetrics.com/">Supermetrics</a>
-        </div>
-      </div>
     </section>
   );
 }

@@ -105,6 +105,8 @@ await ok("a stale feed renders 'stale' with its last numbers, never 0; a missing
   assert.ok(html.includes("Not measured") && html.includes("not measured"));
   // social accounts are links only (preview parity), never analytics figures
   assert.ok(!/linkedin-analytics|x-analytics|followers/i.test(html));
+  // Chit dropped LinkedIn and X from this page
+  assert.ok(!/linkedin|twitter|x\.com|Tony · X|Distribution and community/i.test(html));
 });
 
 await ok("new sections render in preview order, nav links all resolve, controls are disabled with Coming soon", () => {
