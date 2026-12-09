@@ -7,6 +7,7 @@ import { ANALYTICS_SITES, SEARCH_CONSOLE_SITES } from "@/lib/constants";
 import type { ClickUpData, Meeting, WebWorkMember, SlackData } from "@/lib/types";
 import type { AnalyticsSnapshot } from "@/lib/google-analytics";
 import type { SearchConsoleSnapshot } from "@/lib/search-console";
+import { VALUE_RETURNED_CLICKUP_SOURCE, type ValueReturnedClickUp } from "@/lib/value-returned-clickup";
 
 export const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
 
@@ -54,6 +55,7 @@ async function read<T>(source: string): Promise<Feed<T>> {
 
 export interface ValueReturnedData {
   clickup: Feed<ClickUpData>;
+  pipeline: Feed<ValueReturnedClickUp>;
   fireflies: Feed<{ meetings: Meeting[] }>;
   slack: Feed<SlackData>;
   webwork: Feed<{ members: WebWorkMember[] }>;
@@ -62,13 +64,14 @@ export interface ValueReturnedData {
 }
 
 export async function loadValueReturned(): Promise<ValueReturnedData> {
-  const [clickup, fireflies, slack, webwork, ga4, searchConsole] = await Promise.all([
+  const [clickup, pipeline, fireflies, slack, webwork, ga4, searchConsole] = await Promise.all([
     read<ClickUpData>("clickup"),
+    read<ValueReturnedClickUp>(VALUE_RETURNED_CLICKUP_SOURCE),
     read<{ meetings: Meeting[] }>("fireflies"),
     read<SlackData>("slack"),
     read<{ members: WebWorkMember[] }>("webwork"),
     Promise.all(ANALYTICS_SITES.map((s) => read<AnalyticsSnapshot>(`analytics-${s.id}`))),
     Promise.all(SEARCH_CONSOLE_SITES.map((s) => read<SearchConsoleSnapshot>(`search-console-${s.id}`))),
   ]);
-  return { clickup, fireflies, slack, webwork, ga4, searchConsole };
+  return { clickup, pipeline, fireflies, slack, webwork, ga4, searchConsole };
 }

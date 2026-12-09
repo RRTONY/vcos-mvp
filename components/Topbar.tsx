@@ -42,6 +42,7 @@ export default function Topbar() {
       fetch("/api/slack-stats", { method: "POST" }),
       fetch("/api/webwork", { method: "POST" }),
       fetch("/api/fireflies-meetings", { method: "POST" }),
+      fetch("/api/value-returned-clickup", { method: "POST" }),
       ...ANALYTICS_SITES.map((s) =>
         fetch(`/api/analytics?site=${s.id}`, { method: "POST" }),
       ),

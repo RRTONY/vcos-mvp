@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node scripts/value-returned-link.selftest.mjs"
+    "test": "node scripts/value-returned-link.selftest.mjs && node scripts/value-returned-clickup.selftest.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.90.0",

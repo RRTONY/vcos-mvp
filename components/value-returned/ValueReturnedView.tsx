@@ -1,47 +1,16 @@
-import type { ReactNode } from "react";
 import { ANALYTICS_SITES, SEARCH_CONSOLE_SITES } from "@/lib/constants";
-import type { Feed, ValueReturnedData } from "@/lib/value-returned";
+import type { ValueReturnedData } from "@/lib/value-returned";
+import { Card, Meta, NotMeasured, n, ymd } from "./parts";
+import { Commercial, Corrections, DecisionDesk, Evidence, Finance, Gate, Growth, Hr, Meetings, Operations, Team, Travel } from "./Sections";
 
 // Scoped to the .vr wrapper (value-returned.css, imported by the page) so the
-// rest of VCoS is unchanged. Look follows Tony's owner-only preview.
+// rest of VCoS is unchanged. Look and section order follow Tony's owner-only preview.
 
-const ymd = (d: string) => (/^\d{8}$/.test(d) ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d);
-const n = (v: number) => v.toLocaleString("en-US");
-const pt = (iso: string) =>
-  new Date(iso).toLocaleString("en-US", {
-    timeZone: "America/Los_Angeles",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }) + " PT";
-
-function Meta({ feed, period }: { feed: Feed<unknown>; period: string }) {
-  return (
-    <p className="feed-meta">
-      <span>Source: VCoS cache “{feed.source}”</span>
-      <span>Period: {period}</span>
-      <span>Fetched: {feed.fetchedAt ? pt(feed.fetchedAt) : "never"}</span>
-      <span className={`badge-${feed.state}`} data-state={feed.state}>
-        {feed.state === "live" ? "live" : feed.state === "stale" ? `stale (${feed.ageHours} h old)` : "not measured"}
-      </span>
-    </p>
-  );
-}
-
-function NotMeasured({ children }: { children?: ReactNode }) {
-  return <span className="nm">{children ?? "Not measured"}</span>;
-}
-
-function Card({ title, feed, period, children }: { title: string; feed: Feed<unknown>; period: string; children: ReactNode }) {
-  return (
-    <article className="card">
-      <h3>{title}</h3>
-      {feed.data ? children : <p><NotMeasured /> No cached snapshot yet.</p>}
-      <Meta feed={feed} period={period} />
-    </article>
-  );
-}
+const NAV: [string, string][] = [
+  ["connections", "Connections"], ["operations", "Operations"], ["hr", "HR / Gusto"], ["commercial", "Sales / BD"],
+  ["meetings", "Meetings"], ["betterment", "Betterment"], ["decision", "Decisions"], ["growth", "Digital Estate Pulse"],
+  ["finance", "Finance"], ["team", "GemMarks"], ["travel", "Travel"], ["evidence", "Evidence"], ["corrections", "Corrections"],
+];
 
 const ELEMENTS = [
   { k: "earth", eyebrow: "Earth · Stability", h: "Close risk with proof", t: "90%", tv: "90%", q: "Eligible closures with a passing recheck and an evidence link.",
@@ -55,7 +24,7 @@ const ELEMENTS = [
 ] as const;
 
 export default function ValueReturnedView({ data }: { data: ValueReturnedData }) {
-  const { clickup, fireflies, slack, webwork, ga4, searchConsole } = data;
+  const { clickup, pipeline, fireflies, slack, webwork, ga4, searchConsole } = data;
   const cu = clickup.data;
   const owners = cu?.assigneeStats ? Object.entries(cu.assigneeStats).sort((a, b) => b[1].total - a[1].total) : [];
   const meetings = fireflies.data?.meetings ?? [];
@@ -66,10 +35,13 @@ export default function ValueReturnedView({ data }: { data: ValueReturnedData })
   return (
     <div className="vr">
       <div className="vr-wrap">
-        <nav className="vr-nav" aria-label="Value Returned sections">
-          <a href="#connections">Connections</a>
-          <a href="#betterment">Betterment</a>
-        </nav>
+        <header>
+          <div>
+            <svg className="crest" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M7 20h8l3-7 4 15 3-8h8" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+            <strong>Value Returned</strong>
+            <nav aria-label="Sections">{NAV.map(([id, l]) => <a key={id} href={`#${id}`}>{l}</a>)}</nav>
+          </div>
+        </header>
         <div className="flag">OWNER-ONLY PREVIEW · NOT A GENERATED REPORT</div>
         <section className="hero ux-hero">
           <div>
@@ -131,12 +103,26 @@ export default function ValueReturnedView({ data }: { data: ValueReturnedData })
                 <table className="feed-table"><thead><tr><th>Owner</th><th>Open</th><th>Overdue</th></tr></thead>
                   <tbody>{owners.map(([name, s]) => <tr key={name}><td>{name}</td><td>{n(s.total)}</td><td>{n(s.overdue)}</td></tr>)}</tbody></table>
               )}
-              <p className="quiet">Closed tasks: <NotMeasured />. VCoS only caches open tasks.</p>
+              <p className="quiet">Closed tasks are counted in the pipeline card below.</p>
             </Card>
-            <article className="card">
-              <h3>CLIENTS, RELATIONSHIPS, AGREEMENTS STATUS</h3>
-              <p><NotMeasured /> Record counts for these ClickUp lists are not cached in VCoS (it only reads the nine personal task lists).</p>
-            </article>
+            <Card title="ClickUp pipeline · CLIENTS, RELATIONSHIPS, AGREEMENTS STATUS" feed={pipeline} period={pipeline.data?.period ?? "not recorded"}>
+              {pipeline.data?.lists.map((l) => (
+                <div key={l.id}>
+                  <p><b>{l.name}</b>: <span className="big">{n(l.total)}</span> records</p>
+                  <table className="feed-table"><thead><tr><th>Status</th><th>Records</th></tr></thead>
+                    <tbody>{Object.entries(l.byStatus).sort((a, b) => b[1] - a[1]).map(([k, v]) => <tr key={k}><td>{k}</td><td>{n(v)}</td></tr>)}</tbody></table>
+                  <table className="feed-table"><thead><tr><th>Owner</th><th>Records</th></tr></thead>
+                    <tbody>{Object.entries(l.byOwner).sort((a, b) => b[1] - a[1]).map(([k, v]) => <tr key={k}><td>{k}</td><td>{n(v)}</td></tr>)}</tbody></table>
+                </div>
+              ))}
+              {pipeline.data && (
+                <>
+                  <p>Closed tasks, nine personal lists: <b>{n(pipeline.data.closed.last7)}</b> in the last 7 days · <b>{n(pipeline.data.closed.last30)}</b> in the last 30 days</p>
+                  <table className="feed-table"><thead><tr><th>Owner</th><th>7 days</th><th>30 days</th></tr></thead>
+                    <tbody>{Object.entries(pipeline.data.closed.byOwner).sort((a, b) => b[1].last30 - a[1].last30).map(([k, v]) => <tr key={k}><td>{k}</td><td>{n(v.last7)}</td><td>{n(v.last30)}</td></tr>)}</tbody></table>
+                </>
+              )}
+            </Card>
             <Card title="Fireflies" feed={fireflies} period="meetings in the cached snapshot">
               <p><span className="big">{n(meetings.length)}</span> meetings · <b>{n(meetings.filter((m) => m.actionItems && m.actionItems.trim()).length)}</b> with action items</p>
             </Card>
@@ -182,6 +168,24 @@ export default function ValueReturnedView({ data }: { data: ValueReturnedData })
             ))}
           </div>
         </section>
+
+        <Gate />
+        <Operations data={data} />
+        <Hr />
+        <Commercial data={data} />
+        <Meetings data={data} />
+        <div className="layout" style={{ marginTop: 22 }}>
+          <div className="desktop">
+            <DecisionDesk />
+            <Growth data={data} />
+            <Finance />
+            <Team />
+          </div>
+          <Travel />
+        </div>
+        <Evidence />
+        <Corrections />
+        <footer className="quiet">Private review only. No report, meeting, booking, approval or team score is produced by this page.</footer>
       </div>
     </div>
   );
