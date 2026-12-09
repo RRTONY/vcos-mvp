@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 350" role="img" aria-labelledby="title desc">
+<title id="title">The ribbon of work becomes time returned</title>
+<desc id="desc">A tangled violet line passes through an evidence stamp and comes out as a clear path, wrapped around a clock with a small heart at the center.</desc>
+<defs><pattern id="dot" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="1.6" cy="1.8" r="1" fill="#a796ae" opacity=".36"/></pattern><pattern id="ridges" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0l8 8" stroke="#7a648e" stroke-width=".55" opacity=".20"/></pattern></defs>
+<rect width="940" height="350" rx="12" fill="#f0ece3"/><rect width="940" height="350" rx="12" fill="url(#dot)"/>
+<path d="M0 290c170-34 274 33 472-12s326-17 468-43v115H0z" fill="#e5e2d3"/>
+<circle cx="738" cy="150" r="104" fill="#faf4e4"/><circle cx="738" cy="150" r="92" fill="none" stroke="#463559" stroke-width="1.5"/><circle cx="738" cy="150" r="78" fill="none" stroke="#a99c77" stroke-width=".8"/>
+<path d="M738 62v11m0 154v11m-88-88h11m154 0h11m-150-62 7 7m110 110 7 7m0-124-7 7m-110 110-7 7" stroke="#5b476d" stroke-width="2"/>
+<path d="M738 98v52l35 20" fill="none" stroke="#49335e" stroke-width="3" stroke-linecap="round"/><circle cx="738" cy="150" r="4" fill="#49335e"/>
+<path d="M64 153c27 0 44 27 69 25 63-4 54-91-2-72-48 17 14 107 89 71 49-24 12-91-34-78-67 20-48 104 39 114 83 10 128-71 93-103-33-32-94 20-60 65 23 31 65 17 98 8 29-8 44-11 79-11" fill="none" stroke="#604578" stroke-width="6" stroke-linecap="round"/>
+<path d="M68 166c89 92 211 83 331 20" fill="none" stroke="#aa9ab6" stroke-width="1.2" stroke-dasharray="3 5"/>
+<path d="M426 109l116 13-14 96-116-13z" fill="#c6d0bd" stroke="#24574b" stroke-width="2"/><path d="M440 124l86 10-10 69-86-10z" fill="url(#ridges)" stroke="#24574b" stroke-width="1"/>
+<path d="M448 161l16 19 39-33" fill="none" stroke="#24574b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M540 171c54 0 80 45 114 75 44 38 111 28 157-5s77-23 95-18" fill="none" stroke="#29736a" stroke-width="6" stroke-linecap="round"/>
+<path d="M848 114c0-12 15-15 22-3 8-12 22-9 22 3 0 12-22 25-22 25s-22-13-22-25z" fill="#b8746d" stroke="#7a484a" stroke-width="1.1"/>
+<path d="M600 90v30m-15-15h30m-25-10 20 20m0-20-20 20M349 74v19m-10-9h20m478 215v23m-11-12h22" stroke="#8e682e" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M80 245h130m211 0h112m147 44h129" stroke="#978867" stroke-width="1" stroke-dasharray="7 4"/>
+<circle cx="63" cy="153" r="6" fill="#604578"/><circle cx="906" cy="223" r="6" fill="#29736a"/>
+</svg>

@@ -16,6 +16,8 @@ const SOURCES = [
   "webwork",
   "fireflies-meetings",
   "systems-status",
+  // Value Returned page: read-only ClickUp pipeline counts.
+  "value-returned-clickup",
   // Search Console data moves once a day (Digital Estate band, lib/search-console.ts).
   "search-console?site=ramprate",
   "search-console?site=tonygreenberg",
