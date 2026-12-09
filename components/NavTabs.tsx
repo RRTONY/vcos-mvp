@@ -15,7 +15,10 @@ const TABS = [
   { label: "BD Pipeline", href: "/bd" },
 ];
 
-const ADMIN_TABS = [{ label: "Team & Users", href: "/settings/people" }];
+const ADMIN_TABS = [
+  { label: "Value Returned", href: "/value-returned" },
+  { label: "Team & Users", href: "/settings/people" },
+];
 
 // Systems always renders last - Requests and API Keys now live inside
 // Team & Users / Systems as tabs, rather than their own nav entries.
