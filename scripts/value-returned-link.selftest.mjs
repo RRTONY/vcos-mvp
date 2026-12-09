@@ -22,7 +22,7 @@ const Link = mod.exports.default;
 const html = renderToStaticMarkup(React.createElement(Link, { isAdmin: true }));
 assert.ok(html.includes(`href="${VALUE_RETURNED_URL}"`), "admin sees link with url");
 assert.ok(html.includes('target="_blank"') && html.includes('rel="noopener noreferrer"'));
-assert.ok(html.includes("Value Returned") && html.includes(">Value<"));
+assert.ok(html.includes("Value Returned") && html.includes('aria-label="Value Returned"'));
 console.log("ok - shown for admin/owner");
 assert.equal(renderToStaticMarkup(React.createElement(Link, { isAdmin: false })), "");
 console.log("ok - hidden for member");
