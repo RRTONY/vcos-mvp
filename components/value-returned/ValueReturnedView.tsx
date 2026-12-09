@@ -92,6 +92,8 @@ export default function ValueReturnedView({ data }: { data: ValueReturnedData })
           </aside>
         </section>
 
+        <Gate />
+
         <section className="section connect" id="connections" aria-labelledby="connection-title">
           <p className="eyebrow">One front door · private evidence workspace</p>
           <h2 id="connection-title">What’s actually connected?</h2>
@@ -147,6 +149,11 @@ export default function ValueReturnedView({ data }: { data: ValueReturnedData })
           {!ga4Live && <p className="quiet">No GA4 snapshot is cached yet.</p>}
         </section>
 
+        <Operations data={data} />
+        <Hr />
+        <Commercial data={data} />
+        <Meetings data={data} />
+
         <section className="board-story" id="betterment" aria-labelledby="betterment-title">
           <div className="story-lead">
             <p className="eyebrow">The betterment story</p>
@@ -168,12 +175,6 @@ export default function ValueReturnedView({ data }: { data: ValueReturnedData })
             ))}
           </div>
         </section>
-
-        <Gate />
-        <Operations data={data} />
-        <Hr />
-        <Commercial data={data} />
-        <Meetings data={data} />
         <div className="layout" style={{ marginTop: 22 }}>
           <div className="desktop">
             <DecisionDesk />

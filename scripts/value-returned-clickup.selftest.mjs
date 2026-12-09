@@ -68,6 +68,7 @@ await ok("build: reads three pipeline lists + closed tasks, GET only, auth heade
   assert.equal(r.closed.last30, 2);
   assert.equal(r.requests, calls.length);
   assert.ok(calls.some((c) => c.url.includes("date_done_gt=")));
+  assert.ok(calls.filter((c) => c.url.includes("/list/")).every((c) => c.url.includes("include_timl=true") && c.url.includes("subtasks=true")), "list reads use include_timl=true");
 });
 
 await ok("build: stays under the per-minute cap (waits) and retries a 429 using Retry-After", async () => {

@@ -112,7 +112,7 @@ await ok("new sections render in preview order, nav links all resolve, controls 
   const html = h(View, { data: { clickup: missing, pipeline: missing, fireflies: missing, slack: missing, webwork: missing,
     ga4: C.ANALYTICS_SITES.map(() => missing), searchConsole: C.SEARCH_CONSOLE_SITES.map(() => missing) } });
   const ids = [...html.matchAll(/<(?:section|aside)[^>]*id="([a-z-]+)"/g)].map((m) => m[1]);
-  const order = ["connections", "betterment", "operations", "hr", "commercial", "meetings", "decision", "growth", "finance", "team", "travel", "evidence", "corrections"];
+  const order = ["sync", "connections", "operations", "hr", "commercial", "meetings", "betterment", "decision", "growth", "finance", "team", "travel", "evidence", "corrections"];
   let at = -1;
   for (const id of order) { const i = ids.indexOf(id); assert.ok(i > at, "section " + id + " missing or out of order"); at = i; }
   for (const m of html.matchAll(/<nav aria-label="Sections">(.*?)<\/nav>/g))

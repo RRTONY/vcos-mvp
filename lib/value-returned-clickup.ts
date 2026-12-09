@@ -137,7 +137,7 @@ export async function buildValueReturnedClickUp(opts: BuildOptions): Promise<Val
 
   const lists: ListCounts[] = [];
   for (const l of PIPELINE_LISTS) {
-    const tasks = await allPages(`${BASE}/list/${l.id}/task?include_closed=true&subtasks=true`);
+    const tasks = await allPages(`${BASE}/list/${l.id}/task?include_closed=true&subtasks=true&include_timl=true`);
     lists.push(countRecords(l, tasks));
   }
 
