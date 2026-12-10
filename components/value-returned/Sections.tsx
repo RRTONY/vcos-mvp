@@ -301,7 +301,7 @@ function FinanceMeta({ spend, period }: { spend: FinanceVR["spend"]; period?: st
       <span>Source: QuickBooks (VCoS cache)</span>
       <span>Period: {period ?? periodLabel(feed, spend.period, Date.now(), spend.period)}</span>
       <span>Last sync: {spend.lastSync ? pt(spend.lastSync) : "never"}</span>
-      <span className={`badge-${badge.state}`} data-state={badge.state}>{badge.text}</span>
+      <span className={`badge-${badge.state}`} data-state={badge.state}>{badge.state === "stale" ? "Stale" : badge.text}</span>
     </p>
   );
 }
@@ -334,9 +334,9 @@ export function Finance({ finance = null }: { finance?: FinanceVR | null }) {
         <a href={`${SLACK}p1796683029577009`}>Dec 7 finance exception</a> · <a href="https://qbo.intuit.com/">Open QuickBooks</a>
       </div>
       <div className="f-landmarks">
-        <article className="f-card"><h3>Net cash saved / day</h3>{cut ? <><strong>{usd(cut.perDay)} / day <span className="quiet">{cut.label}</span></strong>{spend && <FinanceMeta spend={spend} period={cutPeriod} />}</> : <strong>{notMeasured}</strong>}<div className="f-unknown" aria-hidden="true" /><p className="f-note">{cut ? `Software spend only: ${monthLabel(cut.latest)} vs the previous full month, over the days in ${monthLabel(cut.latest)}. Fees and implementation cost are not in QuickBooks software accounts.` : "Matched bills, less fees and implementation cost."} Proposed target: $25/day.</p></article>
+        <article className="f-card"><h3>Net cash saved / day</h3>{cut ? <><strong>{usd(cut.perDay)} / day</strong>{spend && <FinanceMeta spend={spend} period={cutPeriod} />}</> : <strong>{notMeasured}</strong>}<div className="f-unknown" aria-hidden="true" /><p className="f-note">{cut ? `Software spend only: ${monthLabel(cut.latest)} vs the previous full month, over the days in ${monthLabel(cut.latest)}. Fees and implementation cost are not in QuickBooks software accounts.` : "Matched bills, less fees and implementation cost."} Proposed target: $25/day.</p></article>
         <article className="f-card"><h3>Hours recaptured</h3><strong>Not measured</strong><div className="f-unknown" aria-hidden="true" /><p className="f-note">Net of setup, review and cleanup. Proposed CEO selling target: 1 hr/week.</p></article>
-        <article className="f-card"><h3>Software spend cut</h3>{cut ? <><strong>{usd(cut.cut)}{cut.pct !== null ? ` (${(cut.pct * 100).toFixed(1)}%)` : ""} <span className="quiet">{cut.label}</span></strong>{spend && <FinanceMeta spend={spend} period={cutPeriod} />}</> : <strong>{notMeasured}</strong>}<div className="f-unknown" aria-hidden="true" /><p className="f-note">{cut ? `${monthLabel(cut.latest)}: ${usd(cut.latestTotal)}; baseline ${monthLabel(cut.baseline)}: ${usd(cut.baselineTotal)}. Negative means spend rose.` : "Same scope, before and after."} Proposed target: 15% lower monthly spend.</p></article>
+        <article className="f-card"><h3>Software spend cut</h3>{cut ? <><strong>{usd(cut.cut)}{cut.pct !== null ? ` (${(cut.pct * 100).toFixed(1)}%)` : ""}</strong>{spend && <FinanceMeta spend={spend} period={cutPeriod} />}</> : <strong>{notMeasured}</strong>}<div className="f-unknown" aria-hidden="true" /><p className="f-note">{cut ? `${monthLabel(cut.latest)}: ${usd(cut.latestTotal)}; baseline ${monthLabel(cut.baseline)}: ${usd(cut.baselineTotal)}. Negative means spend rose.` : "Same scope, before and after."} Proposed target: 15% lower monthly spend.</p></article>
       </div>
       <div className="f-source"><a href="/">VCoS source</a><a href="#sync">Live report gate</a></div>
       <details>
