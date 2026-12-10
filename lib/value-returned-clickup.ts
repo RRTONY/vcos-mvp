@@ -1,6 +1,6 @@
 // Read-only ClickUp job for the Value Returned page. Counts records in the
 // "Clients & Pipeline" lists (CLIENTS, RELATIONSHIPS, AGREEMENTS STATUS) by
-// status and owner, and tasks closed in the last 7 / 30 days in the nine
+// status and owner, and tasks closed in the last 7 / 30 days in the ten
 // personal lists. Only GET requests; the one write is the vcos_api_cache row.
 import { CLICKUP_PERSONAL_TASK_LISTS, CLICKUP_WORKSPACE_ID } from "@/lib/constants";
 
@@ -151,7 +151,7 @@ export async function buildValueReturnedClickUp(opts: BuildOptions): Promise<Val
     space: "Clients & Pipeline",
     lists,
     closed,
-    period: "records: all statuses at fetch; closed tasks: last 7 and 30 days, nine personal lists",
+    period: "records: all statuses at fetch; closed tasks: last 7 and 30 days, ten personal lists",
     requests,
   };
 }

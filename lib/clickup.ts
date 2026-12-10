@@ -11,6 +11,8 @@ import {
 } from "@/lib/constants";
 import { getTeamMembers } from "@/lib/team-db";
 
+import { isOverdueDue, isRecordField, isRecordTask } from "@/lib/task-counting";
+
 const BASE = "https://api.clickup.com/api/v2";
 
 interface CUTask {
@@ -31,6 +33,7 @@ interface CUTask {
     color?: string;
   }>;
   parent?: string | null;
+  custom_fields?: Array<{ name?: string; value?: unknown }>;
 }
 
 function isExcluded(t: CUTask): boolean {
@@ -44,12 +47,13 @@ const PERSONAL_LIST_IDS: readonly string[] = CLICKUP_PERSONAL_TASK_LISTS.map(
   (l) => l.id,
 );
 
-/** An open task in one of the nine personal task lists - the only tasks the
+/** An open task in one of the ten personal task lists - the only tasks the
  *  dashboard counts. Finished = status "complete" (or any closed-type status). */
 export function isCountedTask(t: CUTask): boolean {
   return (
     !!t.list?.id &&
     PERSONAL_LIST_IDS.includes(t.list.id) &&
+    !isRecordTask(t) &&
     t.status?.type !== "closed" &&
     (t.status?.status ?? "").trim().toLowerCase() !== CLICKUP_DONE_STATUS
   );
@@ -132,6 +136,10 @@ function slimTask(t: CUTask): CUTask {
       color: a.color,
     })),
     parent: t.parent ?? null,
+    // keep only the record-marker fields (see isRecordTask), valued true
+    custom_fields: (t.custom_fields ?? [])
+      .filter(isRecordField)
+      .map((c) => ({ name: c.name, value: true })),
   };
 }
 
@@ -151,7 +159,7 @@ export async function buildClickUpSnapshot() {
 // Keeps VCoS in step with ClickUp in real time: replaces (or removes) one
 // task in the stored raw list and rewrites the snapshot every page reads.
 // `task` is the task as ClickUp now has it, or null if it was deleted.
-// Finished tasks and tasks outside the nine personal lists are dropped,
+// Finished tasks and tasks outside the ten personal lists are dropped,
 // matching the full fetch. Falls back to a full rebuild if no raw list exists.
 // Patches within one server instance run one at a time (e.g. a weekly report
 // updating several tasks at once) so they can't overwrite each other's
@@ -342,10 +350,11 @@ export async function getTaskDetail(
   };
 }
 
-// Every figure is computed from open tasks in the nine personal lists only
+// Every figure is computed from open tasks in the ten personal lists only
 // (see CLICKUP_PERSONAL_TASK_LISTS), credited to the list's OWNER:
 //   total   = open tasks
-//   overdue = open, with a due date earlier than now (no due date = never)
+//   overdue = open, with a due date before the start of today in America/Los_Angeles
+//             (due today is not overdue; no due date = never)
 //   urgent  = open, priority Urgent
 // assigneeStats / tasksByAssignee keep their names for compatibility but are
 // keyed by list owner (see listOwners), not by the task's assignee.
@@ -355,7 +364,7 @@ function snapshotFromTasks(
 ) {
   const now = Date.now();
   const tasks = allTasks.filter(isCountedTask);
-  const isOverdue = (t: CUTask) => !!t.due_date && parseInt(t.due_date) < now;
+  const isOverdue = (t: CUTask) => isOverdueDue(t.due_date, now);
 
   const overdueTasks = tasks.filter(isOverdue);
   const urgentTasks = tasks.filter((t) => t.priority?.id === PRIORITY_URGENT);
@@ -462,7 +471,7 @@ async function fetchClickUp(
 }
 
 export async function getTeamTasks(teamId: string) {
-  // Only the nine personal task lists - and every open task in them, however
+  // Only the ten personal task lists - and every open task in them, however
   // long since it was last updated (an old open task is still open).
   const lists = CLICKUP_PERSONAL_TASK_LISTS.map(
     (l) => `list_ids[]=${l.id}`,
@@ -497,7 +506,7 @@ export async function getTeamTasks(teamId: string) {
     }
   }
 
-  // Belt and braces: drop anything outside the nine lists or finished.
+  // Belt and braces: drop anything outside the ten lists or finished.
   return { tasks: allTasks.filter(isCountedTask) };
 }
 
