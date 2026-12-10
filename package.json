@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node scripts/briefing-schema.selftest.mjs && node scripts/heartbeat.selftest.mjs && node scripts/value-returned-link.selftest.mjs && node scripts/value-returned-clickup.selftest.mjs && node scripts/task-counting.selftest.mjs && node --test tests/*.test.mts",
+    "test": "node scripts/briefing-schema.selftest.mjs && node scripts/heartbeat.selftest.mjs && node scripts/value-returned-link.selftest.mjs && node scripts/value-returned-clickup.selftest.mjs && node scripts/task-counting.selftest.mjs && node scripts/value-returned-labels.selftest.mjs && node --test tests/*.test.mts",
     "typecheck": "tsc --noEmit -p .",
     "monitor": "playwright test; node monitor/report.ts",
     "monitor:dry": "playwright test; node monitor/report.ts --dry-run",

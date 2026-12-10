@@ -110,10 +110,10 @@ await ok("a stale feed renders 'stale' with its last numbers, never 0; a missing
     ga4: C.ANALYTICS_SITES.map(() => missing), searchConsole: C.SEARCH_CONSOLE_SITES.map(() => missing),
   };
   const html = h(View, { data });
-  assert.ok(html.includes('data-state="stale"') && html.includes("stale (30 h old)"));
+  assert.ok(html.includes('data-state="stale"') && /Stale · last sync [A-Z][a-z]{2} \d+, \d+:\d\d (AM|PM) PT/.test(html));
   assert.ok(html.includes(">41<") && html.includes(">9<"));
   assert.ok(!/>0<\/span> open/.test(html));
-  assert.ok(html.includes("Not measured") && html.includes("not measured"));
+  assert.ok(html.includes("Not measured"));
   // social accounts are links only (preview parity), never analytics figures
   assert.ok(!/linkedin-analytics|x-analytics|followers/i.test(html));
   // Chit dropped LinkedIn and X from this page
@@ -148,7 +148,7 @@ await ok("pipeline feed: live counts shown with source/period/fetched/live; stal
   assert.ok(live.includes("value-returned-clickup") && live.includes("Fetched:") && live.includes('data-state="live"') && live.includes(">live<"));
   assert.ok(live.includes(">9<") && live.includes(">4<") && live.includes("proposal out"));
   const stale = render(mk(30));
-  assert.ok(stale.includes('data-state="stale"') && stale.includes("stale (30 h old)") && !stale.includes('data-state="live"'));
+  assert.ok(stale.includes('data-state="stale"') && stale.includes("Stale · last sync") && !stale.includes('data-state="live"'));
   assert.ok(stale.includes(">9<"), "stale keeps its last numbers");
   assert.ok(render(missing).includes("not measured"));
 });

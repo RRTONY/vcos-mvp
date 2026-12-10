@@ -43,6 +43,8 @@ Admin-only routes check `isManager()` (`lib/roles.ts`) or `["admin","owner"].inc
 
 | File | What it owns |
 | --- | --- |
+| `value-returned.ts` | Value Returned feeds: reads cached GA4 / Search Console / ClickUp snapshots, derives live / stale / missing state |
+| `value-returned-labels.ts` | Freshness wording for Value Returned: `staleLabel`, `feedBadge` (badge state + text), `periodLabel` (stale text only in the badge) |
 | `clickup.ts` | ClickUp API, the task snapshot (`buildClickUpSnapshot`, `snapshotFromTasks`), webhook patching |
 | `slack.ts` | Slack API, weekly-report detection in `#weeklyreports` (`buildSlackSnapshot`) |
 | `report-status.ts` | On time / weekend / late / pending / missing, PT deadline |

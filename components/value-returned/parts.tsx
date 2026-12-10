@@ -1,25 +1,20 @@
 import type { ReactNode } from "react";
 import type { Feed } from "@/lib/value-returned";
+import { feedBadge, formatPT } from "@/lib/value-returned-labels";
 
 export const ymd = (d: string) => (/^\d{8}$/.test(d) ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d);
 export const n = (v: number) => v.toLocaleString("en-US");
-export const pt = (iso: string) =>
-  new Date(iso).toLocaleString("en-US", {
-    timeZone: "America/Los_Angeles",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }) + " PT";
+export const pt = formatPT;
 
 export function Meta({ feed, period }: { feed: Feed<unknown>; period: string }) {
+  const badge = feedBadge(feed);
   return (
     <p className="feed-meta">
       <span>Source: VCoS cache “{feed.source}”</span>
       <span>Period: {period}</span>
       <span>Fetched: {feed.fetchedAt ? pt(feed.fetchedAt) : "never"}</span>
-      <span className={`badge-${feed.state}`} data-state={feed.state}>
-        {feed.state === "live" ? "live" : feed.state === "stale" ? `stale (${feed.ageHours} h old)` : "not measured"}
+      <span className={`badge-${badge.state}`} data-state={badge.state}>
+        {badge.text}
       </span>
     </p>
   );
