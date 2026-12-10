@@ -24,15 +24,19 @@ const ADMIN_TABS = [
 // Team & Users / Systems as tabs, rather than their own nav entries.
 const SYSTEMS_TAB = { label: "Systems", href: "/systems" };
 
+// Only shown to the owner and users in HEARTBEAT_ALLOWED_USERS (the page and API re-check).
+const HEARTBEAT_TAB = { label: "Heartbeat", href: "/heartbeat" };
+
 export default function NavTabs() {
   const path = usePathname();
-  const { isAdmin } = useMe();
+  const { isAdmin, canSeeHeartbeat } = useMe();
   // The Command Centre shows its own tab bar (components/briefing/BriefingRoom.tsx).
   if (workspaceFromPath(path) === "cc") return null;
 
+  const heartbeat = canSeeHeartbeat ? [HEARTBEAT_TAB] : [];
   const allTabs = isAdmin
-    ? [...TABS, ...ADMIN_TABS, SYSTEMS_TAB]
-    : [...TABS, SYSTEMS_TAB];
+    ? [...TABS, ...ADMIN_TABS, ...heartbeat, SYSTEMS_TAB]
+    : [...TABS, ...heartbeat, SYSTEMS_TAB];
 
   return (
     <nav
