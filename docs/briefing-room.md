@@ -48,7 +48,7 @@ POST { "op": "delete", "collection": "log", "id": "2026-10-22_l03" }
 ```
 
 Collections and fields are exactly those in the handoff README (meetings, entries, audit, log,
-waiting, questions). Meeting ids are the meeting date, `YYYY-MM-DD`; every other document carries `meetingId`.
+waiting, questions), plus checkins and reminderLog (written by lib/briefing.ts). Meeting ids are the meeting date, `YYYY-MM-DD`; every other document carries `meetingId`.
 
 ## Go-live checklist
 
