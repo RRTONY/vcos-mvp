@@ -89,4 +89,50 @@ await ok("callback: failed exchange saves nothing", async () => {
   const r = await C.finishConnect({ role: "owner", query: q({ state: "s", code: "c", realmId: "123" }), cookieState: "s", env, fetchImpl: fakeFetch(calls, {}, 400), store });
   assert.equal(r.ok, false); assert.equal(store.saved, null);
 });
+
+const CB = jiti(path.join(root, "app/api/heartbeat/qbo/callback/route.ts"));
+const RF = jiti(path.join(root, "lib/heartbeat/refresh.ts"));
+const cbReq = (role, state, cookie, extra = {}) => {
+  const u = new URL("http://localhost/api/heartbeat/qbo/callback");
+  const p = { code: "c", realmId: "123", ...extra }; if (state) p.state = state;
+  for (const [k, v] of Object.entries(p)) u.searchParams.set(k, v);
+  const headers = { "x-role": role }; if (cookie) headers.cookie = `${C.STATE_COOKIE}=${cookie}`;
+  return new NextRequest(u, { headers });
+};
+const cleared = (res) => { const sc = res.headers.get("set-cookie") ?? ""; return sc.includes(`${C.STATE_COOKIE}=`) && /expires=Thu, 01 Jan 1970|max-age=0/i.test(sc); };
+const withMocks = async (fn) => {
+  const saved = [], oldSave = RF.dbTokenStore.save, oldFetch = globalThis.fetch, oldEnv = { ...process.env };
+  Object.assign(process.env, env);
+  RF.dbTokenStore.save = async (b) => { saved.push(b); };
+  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ refresh_token: "RT-secret", access_token: "AT-secret" }) });
+  try { await fn(saved); } finally { RF.dbTokenStore.save = oldSave; globalThis.fetch = oldFetch; process.env = oldEnv; }
+};
+await ok("callback route: success clears state cookie, Location has no tokens", () => withMocks(async (saved) => {
+  const res = await CB.GET(cbReq("owner", "s1", "s1"));
+  assert.equal(saved.length, 1);
+  assert.ok(cleared(res), res.headers.get("set-cookie"));
+  const loc = res.headers.get("location");
+  assert.ok(loc.includes("/heartbeat") && loc.includes("qbo=connected"), loc);
+  assert.ok(!loc.includes("RT-secret") && !loc.includes("AT-secret"));
+}));
+await ok("callback route: error redirect clears state cookie", () => withMocks(async () => {
+  const res = await CB.GET(cbReq("owner", "s1", "s1", { realmId: "999" }));
+  assert.ok(cleared(res));
+  assert.ok(res.headers.get("location").includes("reason=wrong_company"));
+}));
+await ok("callback route: non-owner gets 403 and cookie cleared, nothing saved", () => withMocks(async (saved) => {
+  const res = await CB.GET(cbReq("admin", "s1", "s1"));
+  assert.equal(res.status, 403); assert.ok(cleared(res)); assert.equal(saved.length, 0);
+}));
+await ok("callback route: missing or mismatched state gives 400 bad_state", () => withMocks(async (saved) => {
+  for (const [st, ck] of [[null, "s1"], ["s1", null], ["s1", "other"]]) {
+    const res = await CB.GET(cbReq("owner", st, ck));
+    assert.equal(res.status, 400); assert.equal((await res.json()).error, "bad_state"); assert.ok(cleared(res));
+  }
+  assert.equal(saved.length, 0);
+}));
+await ok("page messages: inherited keys like constructor give no message", () => {
+  for (const k of ["constructor", "__proto__", "toString", "hasOwnProperty", "", null, undefined]) assert.equal(C.qboMessage(k), undefined, String(k));
+  assert.equal(C.qboMessage("bad_state"), C.QBO_MESSAGES.bad_state);
+});
 console.log(`\n${n} passed`);

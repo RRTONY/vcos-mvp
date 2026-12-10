@@ -104,3 +104,8 @@ export const QBO_MESSAGES: Record<string, string> = {
   exchange_failed: "QuickBooks did not accept the sign-in. Please try again.",
   no_token: "QuickBooks did not return a token. Please try again.",
 };
+
+/** Message for a ?reason= code; own keys only, so "constructor" etc. give nothing. */
+export function qboMessage(reason: string | null | undefined): string | undefined {
+  return reason && Object.hasOwn(QBO_MESSAGES, reason) ? QBO_MESSAGES[reason] : undefined;
+}

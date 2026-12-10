@@ -9,7 +9,7 @@ import SoftwareSpendCard from "@/components/heartbeat/SoftwareSpendCard";
 import ConnectQuickBooks from "@/components/heartbeat/ConnectQuickBooks";
 import { getCached } from "@/lib/api-cache";
 import { TOKEN_SOURCE } from "@/lib/heartbeat/qbo-client";
-import { QBO_MESSAGES } from "@/lib/heartbeat/qbo-connect";
+import { QBO_MESSAGES, qboMessage } from "@/lib/heartbeat/qbo-connect";
 import { canSeeHeartbeat } from "@/lib/heartbeat/access";
 import { readHeartbeat } from "@/lib/heartbeat/read";
 
@@ -33,7 +33,7 @@ export default async function HeartbeatPage({ searchParams }: { searchParams?: {
     if (q === "connected") message = QBO_MESSAGES.connected;
     else if (q === "error") {
       isError = true;
-      message = QBO_MESSAGES[searchParams?.reason ?? ""] ?? "QuickBooks could not be connected.";
+      message = qboMessage(searchParams?.reason) ?? "QuickBooks could not be connected.";
       if (!label) label = "Reconnect";
     }
   }
