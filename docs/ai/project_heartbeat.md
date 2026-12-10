@@ -38,3 +38,4 @@ Sam asked for a finance "heartbeat" in VCoS. Phase 1 reads QuickBooks Online, re
   (`NEXT_PUBLIC_URL` or `URL`). **Chit must add this Redirect URI in the Intuit app (Keys and credentials,
   for sandbox and production):** `<site URL>/api/heartbeat/qbo/callback`.
 - **Tests:** `scripts/qbo-connect.selftest.mjs` (in `npm test`).
+- `/systems` QuickBooks row is live from the Heartbeat cache rows (status and time only, never figures); a saved admin override still wins. See `lib/qbo-status.ts`.
