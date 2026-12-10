@@ -47,7 +47,7 @@ If the request is unclear, ask **one** short question with 2 to 4 options.
 - Deciding a report's week by when it was posted. A late report for last week is posted this
   week (the Nov 2026 Rob bug). Use the week named in the report.
 - Treating "filed this week or last week" as filed. Judge one week: the report currently due.
-- Counting ClickUp tasks from the whole workspace or by assignee. Only the nine personal lists
+- Counting ClickUp tasks from the whole workspace or by assignee. Only the ten personal lists
   count, credited to the list owner.
 - Using the browser's or server's local time for dates. Use PT helpers.
 - Testing reminders by letting them post to Slack.

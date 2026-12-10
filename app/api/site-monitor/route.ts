@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCached, recordSuccess } from "@/lib/api-cache";
 import { handleGet, handlePost } from "@/lib/site-monitor-handlers";
 
-// GET: last daily monitor run, for the Websites section on /systems.
-export async function GET() {
-  const r = await handleGet(getCached);
+// GET (cron secret or owner/admin session): last daily monitor run, for the Websites section on /systems.
+export async function GET(req: NextRequest) {
+  const r = await handleGet(getCached, req);
   return NextResponse.json(r.body, { status: r.status });
 }
 

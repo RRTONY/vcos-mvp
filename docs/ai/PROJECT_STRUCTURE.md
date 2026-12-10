@@ -16,6 +16,7 @@ code, the code wins: fix this file.
 | `/invoices` | `app/invoices/page.tsx` | Invoices (PDF upload, ClickUp sync) |
 | `/analytics` | `app/analytics/page.tsx` | GA4, X and LinkedIn analytics |
 | `/systems` | `app/systems/page.tsx` | Health of every connected system |
+| `/heartbeat` | `app/heartbeat/page.tsx` + `lib/heartbeat/*` | Finance cards from QuickBooks (read only); owner + `HEARTBEAT_ALLOWED_USERS` only. API `app/api/heartbeat`, job `netlify/functions/heartbeat-refresh.ts` (6h). See `docs/ai/project_heartbeat.md` |
 | `/chatbot` | `app/chatbot/page.tsx` | AI chat over VCoS data (`lib/chat-context.ts`, `lib/vcos-brain.ts`) |
 | `/profile/[username]` | `app/profile/[username]/page.tsx` | One person's tasks, hours, reports |
 | `/settings/people` | `app/settings/people/page.tsx` + `components/settings/*` | Users, team members, access requests, API keys |
@@ -53,7 +54,7 @@ Admin-only routes check `isManager()` (`lib/roles.ts`) or `["admin","owner"].inc
 | `api-cache.ts` | `vcos_api_cache` table: stale-while-revalidate snapshots, circuit breaker |
 | `auth.ts`, `password.ts`, `roles.ts` | Session cookie, password hashing, role checks |
 | `admin-notify.ts` | Resolving a person's Slack user id, admin alerts |
-| `constants.ts` | Slack channel ids, ClickUp ids (including the nine personal task lists), thresholds, TTLs |
+| `constants.ts` | Slack channel ids, ClickUp ids (including the ten personal task lists), thresholds, TTLs |
 | `webwork.ts`, `fireflies.ts`, `google-analytics.ts`, `x-analytics.ts`, `linkedin-analytics.ts` | Other outside systems |
 | `briefing.ts`, `briefing-view.ts` | Briefing Room store and view logic |
 
@@ -89,7 +90,7 @@ Jobs call the app with the `x-cron-secret` header (`CRON_SECRET`).
 
 | System | Used for | Key ids |
 | --- | --- | --- |
-| ClickUp | Tasks (only the nine personal lists count) | Workspace `10643959`, lists in `CLICKUP_PERSONAL_TASK_LISTS` |
+| ClickUp | Tasks (only the ten personal lists count) | Workspace `10643959`, lists in `CLICKUP_PERSONAL_TASK_LISTS` |
 | Slack | Weekly reports, reminders, briefs, DMs (VCOS Bot) | `#weeklyreports` `C08K6KM53FV`, admin channel `C08MKQ2PH2R` |
 | WebWork | Hours tracked | `WEBWORK_*` env |
 | Fireflies | Meetings | `FIREFLIES_API_KEY` |

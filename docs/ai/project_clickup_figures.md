@@ -1,24 +1,27 @@
 # ClickUp Figures: What the Dashboard Counts
 
 > The agreed rules for total / overdue / urgent / per-person / on-time %, from Darryl's figures
-> audit (Nov 24, 2026). Last updated 2026-11-25.
+> audit (Nov 24, 2026). Last updated 2026-12-11.
 
-## Only nine lists count
+## Only ten lists count
 
-Tony's, Josh's, Rob's, Alex's, Kimberly's, Sam's, Darryl's, Sai's and Chitraket's Tasks. Their
+Tony's, Josh's, Rob's, Alex's, Kimberly's, Danish's, Sam's, Darryl's, Sai's and Chitraket's Tasks
+(Danish's included per Darryl, 2026-12-10, which is newer than the Nov 24 audit). Their
 ids and owners are in `CLICKUP_PERSONAL_TASK_LISTS` (`lib/constants.ts`). Filter **by list id**.
 Everything else (CLIENTS, RELATIONSHIPS, CONTACTS, Agreements Status, pipelines, reference
-lists, former members' lists such as Danish's) holds names and details, not tasks, and is ignored
+lists) holds names and details, not tasks, and is ignored
 everywhere. When someone joins or leaves, update that constant.
 
 Before the fix the dashboard read the whole workspace (807 tasks) and credited tasks to assignees.
 
 ## Rules
 
-- **Open** = status is not "complete" (all nine lists use: to do, in progress, complete). Every
+- **Open** = status is not "complete" (all ten lists use: to do, in progress, complete). Every
   open task counts, however old.
 - **Per person** = open tasks in the list they own, not the assignee field.
-- **Overdue** = open, due date earlier than now. No due date = never overdue.
+- **Overdue** = open, due before 00:00 PT today (due today is not overdue). No due date = never overdue.
+  Records (CLIENTS / RELATIONSHIPS / AGREEMENTS STATUS, lead/contact records in the Tony, Josh and Rob
+  lists) are excluded; see `lib/task-counting.ts`.
 - **Urgent** = open, ClickUp priority Urgent (id `1`).
 - **On time %** = (open − overdue) ÷ open. 0 open tasks shows a dash, never 0% or 100%. No minimum
   (there used to be a 5% floor, which showed Sai at 5% instead of 0%).

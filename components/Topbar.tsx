@@ -3,6 +3,8 @@
 import { useEffect, useState, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useRefresh } from "./RefreshContext";
+import ValueReturnedLink from "./ValueReturnedLink";
+import HeartbeatLink from "./HeartbeatLink";
 import { useMe } from "@/hooks/useMe";
 import { ANALYTICS_SITES, X_ACCOUNTS, LINKEDIN_ACCOUNTS, SEARCH_CONSOLE_SITES } from "@/lib/constants";
 import { FiRefreshCw } from "react-icons/fi";
@@ -17,7 +19,7 @@ const HEADER_BG = {
 } as const;
 
 export default function Topbar() {
-  const { me } = useMe();
+  const { me, isAdmin, canSeeHeartbeat } = useMe();
   const [dateStr, setDateStr] = useState("");
   const { triggerRefresh } = useRefresh();
   const [refreshing, setRefreshing] = useState(false);
@@ -41,6 +43,7 @@ export default function Topbar() {
       fetch("/api/slack-stats", { method: "POST" }),
       fetch("/api/webwork", { method: "POST" }),
       fetch("/api/fireflies-meetings", { method: "POST" }),
+      fetch("/api/value-returned-clickup", { method: "POST" }),
       ...ANALYTICS_SITES.map((s) =>
         fetch(`/api/analytics?site=${s.id}`, { method: "POST" }),
       ),
@@ -130,13 +133,13 @@ export default function Topbar() {
         }}
       />
       {/* Brand */}
-      <div className="flex items-center gap-3 min-w-0">
+      <div className="flex items-center gap-3 min-w-0 overflow-hidden">
         <BrandMark />
         <WorkspaceSwitch />
       </div>
 
       {/* Right side */}
-      <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
+      <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
         {/* Date - hidden on mobile */}
         <span className="hidden md:block text-sm text-on-navy-dim">{dateStr}</span>
 
@@ -151,11 +154,14 @@ export default function Topbar() {
           </span>
         </div>
 
+        <ValueReturnedLink isAdmin={isAdmin} />
+        <HeartbeatLink canSeeHeartbeat={canSeeHeartbeat} />
+
         {/* Refresh */}
         <button
           onClick={handleRefresh}
           disabled={refreshing}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] border border-white/30 bg-white/10 text-sm font-semibold text-white hover:bg-white/20 transition-colors disabled:opacity-40"
+          className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-[10px] border border-white/30 bg-white/10 text-sm font-semibold text-white hover:bg-white/20 transition-colors disabled:opacity-40"
           title="Refresh all data"
         >
           <FiRefreshCw
@@ -168,7 +174,7 @@ export default function Topbar() {
 
         {/* User + Sign out */}
         {me && (
-          <div className="flex items-center gap-2 pl-3 border-l border-white/20">
+          <div className="flex items-center gap-2 pl-2 sm:pl-3 border-l border-white/20">
             <div className="hidden sm:flex flex-col items-end leading-tight">
               <span className="text-sm font-semibold text-white">
                 {me.username}
@@ -179,13 +185,13 @@ export default function Topbar() {
             </div>
             <a
               href="/account/password"
-              className="px-3 py-1.5 rounded-[10px] border border-white/30 bg-white/10 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
+              className="px-2 sm:px-3 py-1.5 rounded-[10px] border border-white/30 bg-white/10 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
             >
               Password
             </a>
             <button
               onClick={handleLogout}
-              className="px-3 py-1.5 rounded-[10px] border border-white/30 bg-white/10 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
+              className="px-2 sm:px-3 py-1.5 rounded-[10px] border border-white/30 bg-white/10 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
             >
               Sign out
             </button>

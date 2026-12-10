@@ -22,3 +22,7 @@ Thumbs.db
 monitor/results.json
 test-results/
 playwright-report/
+
+# Netlify local build output and CLI state (never commit)
+.netlify/
+*.tsbuildinfo

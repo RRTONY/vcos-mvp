@@ -130,6 +130,22 @@ const mkReq = (secret: string | null, body: string, extra: Record<string, string
   text: async () => body,
 });
 
+const ownerReq = { headers: { get: (n: string) => (n === "x-role" ? "owner" : null) } };
+
+test("GET: 401 with no secret or session, 403 for a non-manager role, 200 for cron secret, owner, admin", async () => {
+  const row = async () => ({ data: goodRun, fetched_at: "2026-12-09T10:00:00.000Z" });
+  process.env.CRON_SECRET = "right";
+  const h = (m: Record<string, string>) => ({ headers: { get: (n: string) => m[n] ?? null } });
+  assert.equal((await handleGet(row, h({}))).status, 401);
+  assert.equal((await handleGet(row, h({ "x-cron-secret": "wrong" }))).status, 401);
+  assert.equal((await handleGet(row, h({ "x-role": "member" }))).status, 403);
+  assert.equal((await handleGet(row, h({ "x-cron-secret": "right" }))).status, 200);
+  assert.equal((await handleGet(row, h({ "x-role": "owner" }))).status, 200);
+  assert.equal((await handleGet(row, h({ "x-role": "admin" }))).status, 200);
+  delete process.env.CRON_SECRET;
+  assert.equal((await handleGet(row, h({}))).status, 401);
+});
+
 test("POST: 401 with no secret, a wrong secret, or CRON_SECRET unset; nothing is stored", async () => {
   const saved: unknown[] = [];
   const save = async (_s: string, r: unknown) => void saved.push(r);
@@ -166,12 +182,12 @@ test("GET: stale at 27h, fresh at 25h, fallback to fetched_at, null run is stale
   const now = Date.parse("2026-12-10T12:00:00Z");
   const h = (n: number) => new Date(now - n * 3600_000).toISOString();
   const at = async (runAt: string | undefined, fetched: string) =>
-    ((await handleGet(async () => ({ data: runAt ? { runAt } : {}, fetched_at: fetched }), now)).body as { stale: boolean }).stale;
+    ((await handleGet(async () => ({ data: runAt ? { runAt } : {}, fetched_at: fetched }), ownerReq, now)).body as { stale: boolean }).stale;
   assert.equal(await at(h(25), h(0)), false);
   assert.equal(await at(h(27), h(0)), true);
   assert.equal(await at(undefined, h(25)), false); // no runAt: uses fetched_at
   assert.equal(await at(undefined, h(27)), true);
-  assert.deepEqual((await handleGet(async () => null, now)).body, { run: null, stale: true });
+  assert.deepEqual((await handleGet(async () => null, ownerReq, now)).body, { run: null, stale: true });
   assert.equal(isStale("garbage", h(1), now), false);
 });
 

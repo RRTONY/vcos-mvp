@@ -15,7 +15,15 @@ export function isStale(runAt: string | undefined, fetchedAt: string, now = Date
   return !(now - at <= STALE_AFTER_MS);
 }
 
-export async function handleGet(getCached: (source: string) => Promise<Row>, now = Date.now()): Promise<Reply> {
+type HeaderReq = { headers: { get(n: string): string | null } };
+
+// GET needs the cron secret, or an owner/admin session (middleware sets x-role from the verified cookie and strips client copies).
+export async function handleGet(getCached: (source: string) => Promise<Row>, req: HeaderReq, now = Date.now()): Promise<Reply> {
+  if (!isCronAuthorized(req)) {
+    const role = req.headers.get("x-role");
+    if (!role) return { status: 401, body: { error: "Unauthorized" } };
+    if (role !== "owner" && role !== "admin") return { status: 403, body: { error: "Forbidden" } };
+  }
   const row = await getCached(SITE_MONITOR_SOURCE);
   if (!row) return { status: 200, body: { run: null, stale: true } };
   const run = row.data as { runAt?: string } | null;
