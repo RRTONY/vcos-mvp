@@ -3,6 +3,9 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { COOKIE_NAME, verifySession } from "@/lib/auth";
 import { isManager } from "@/lib/roles";
+import { canSeeHeartbeat } from "@/lib/heartbeat/access";
+import { financeForViewer } from "@/lib/heartbeat/finance";
+import { readHeartbeat } from "@/lib/heartbeat/read";
 import { loadValueReturned } from "@/lib/value-returned";
 import ValueReturnedView from "@/components/value-returned/ValueReturnedView";
 import "@/components/value-returned/value-returned.css";
@@ -19,5 +22,11 @@ export default async function ValueReturnedPage() {
   const session = token ? await verifySession(token) : null;
   if (!session || !isManager(session.role)) redirect("/");
   const data = await loadValueReturned();
-  return <ValueReturnedView data={data} />;
+  // Finance follows the Heartbeat gate: a viewer who cannot see Heartbeat gets "Not measured · restricted".
+  const canSee = canSeeHeartbeat(session.username, session.role);
+  const hb = canSee ? await readHeartbeat().catch(() => null) : null;
+  const finance = hb
+    ? financeForViewer(true, { spend: hb.cards.find((c) => c.key === "software")!.metric, months: hb.software?.months ?? null, topVendors: hb.software?.topVendors ?? [] })
+    : null;
+  return <ValueReturnedView data={data} finance={finance} />;
 }

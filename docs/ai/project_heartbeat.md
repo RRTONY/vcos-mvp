@@ -38,3 +38,12 @@ Sam asked for a finance "heartbeat" in VCoS. Phase 1 reads QuickBooks Online, re
   (`NEXT_PUBLIC_URL` or `URL`). **Chit must add this Redirect URI in the Intuit app (Keys and credentials,
   for sandbox and production):** `<site URL>/api/heartbeat/qbo/callback`.
 - **Tests:** `scripts/qbo-connect.selftest.mjs` (in `npm test`).
+- **Value Returned finance (feat/vr-finance-qbo):** "What came back?" reads the same cache through `readHeartbeat()`
+  (no QuickBooks call). Live: Software spend (total, top vendors, source/period/last sync/Stale > 24h). Derived in
+  `lib/heartbeat/finance.ts` from the cached monthly `months`: "Software spend cut" and "Net cash saved / day" compare the
+  latest full month with the previous consecutive full month ("vs <Month>"); no two such months = "Not measured: needs a
+  starting month". Net cash/day = software cut / days in the latest month (software accounts only). Hours recaptured and
+  Reported cash exceptions stay Not measured. Viewers failing `canSeeHeartbeat` get "Not measured · restricted".
+- **Period label:** refresh queries now end today (was month end, a future date); `displayPeriod` also clamps old cached
+  ends and adds "(month to date)". `/heartbeat?qbo=connected` banner reads "QuickBooks connected · last sync <PT>" once a card synced.
+- **Tests:** `scripts/vr-finance.selftest.mjs` (in `npm test`).

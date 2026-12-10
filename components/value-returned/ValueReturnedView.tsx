@@ -1,4 +1,5 @@
 import { ANALYTICS_SITES, SEARCH_CONSOLE_SITES } from "@/lib/constants";
+import type { FinanceVR } from "@/lib/heartbeat/finance";
 import type { ValueReturnedData } from "@/lib/value-returned";
 import { feedBadge, periodLabel } from "@/lib/value-returned-labels";
 import { Card, Meta, NotMeasured, n, ymd } from "./parts";
@@ -24,7 +25,7 @@ const ELEMENTS = [
     svg: <path d="M24 5c4 9 1 15-2 19 6-1 8-5 9-9 9 7 11 17 6 23-6 8-20 8-26 0-5-7-2-17 4-22-1 7 2 11 5 12-2-9 2-15 4-23z" fill="none" stroke="currentColor" strokeWidth="2" /> },
 ] as const;
 
-export default function ValueReturnedView({ data }: { data: ValueReturnedData }) {
+export default function ValueReturnedView({ data, finance = null }: { data: ValueReturnedData; finance?: FinanceVR | null }) {
   const { clickup, pipeline, fireflies, slack, webwork, ga4, searchConsole } = data;
   const cu = clickup.data;
   const owners = cu?.assigneeStats ? Object.entries(cu.assigneeStats).sort((a, b) => b[1].total - a[1].total) : [];
@@ -181,7 +182,7 @@ export default function ValueReturnedView({ data }: { data: ValueReturnedData })
           <div className="desktop">
             <DecisionDesk />
             <Growth data={data} />
-            <Finance />
+            <Finance finance={finance} />
             <Team />
           </div>
           <Travel />

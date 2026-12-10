@@ -1,9 +1,10 @@
 import { ANALYTICS_SITES } from "@/lib/constants";
 import type { ValueReturnedData } from "@/lib/value-returned";
+import { monthLabel, type FinanceVR } from "@/lib/heartbeat/finance";
 import { feedBadge, periodLabel } from "@/lib/value-returned-labels";
 import CopyBrief from "./CopyBrief";
 import TeamTabs from "./TeamTabs";
-import { Meta, NotMeasured, SOON, n } from "./parts";
+import { Meta, NotMeasured, SOON, n, pt } from "./parts";
 
 // Every section follows Tony's preview. Wording is kept; every figure is either read
 // from a VCoS cache snapshot (with source, period, fetched time and live/stale) or
@@ -288,22 +289,53 @@ export function Growth({ data }: D) {
   );
 }
 
-export function Finance() {
+const usd = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const NEEDS_MONTH = "Not measured: needs a starting month";
+
+/** Same badge as the other feeds, built from a Heartbeat metric (source QuickBooks). */
+function FinanceMeta({ spend }: { spend: FinanceVR["spend"] }) {
+  const feed = { fetchedAt: spend.lastSync, data: spend.value };
+  const badge = feedBadge(feed);
+  return (
+    <p className="feed-meta">
+      <span>Source: QuickBooks (VCoS cache)</span>
+      <span>Period: {periodLabel(feed, spend.period, Date.now(), spend.period)}</span>
+      <span>Last sync: {spend.lastSync ? pt(spend.lastSync) : "never"}</span>
+      <span className={`badge-${badge.state}`} data-state={badge.state}>{badge.text}</span>
+    </p>
+  );
+}
+
+export function Finance({ finance = null }: { finance?: FinanceVR | null }) {
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const spend = finance?.spend;
+  const cut = finance?.cut ?? null;
+  const live = spend && spend.value !== null;
+  const notMeasured = finance ? NEEDS_MONTH : "Not measured · restricted";
   return (
     <section id="finance" className="finance-board" aria-labelledby="finance-title">
       <p className="eyebrow">Finance · outcome receipts</p>
       <h2 id="finance-title">What came back?</h2>
-      <p className="quiet">Cash kept, hours returned, and software spend cut. Nothing is credited twice. Finance and QuickBooks are restricted and not connected to VCoS: every figure below is <b>Not measured</b>.</p>
+      <p className="quiet">Cash kept, hours returned, and software spend cut. Nothing is credited twice. {finance ? "Software figures are read from the cached QuickBooks sync; anything it cannot show is" : "Finance is restricted for your account: every figure below is"} <b>Not measured</b>.</p>
+      <div className="card thin">
+        <h3>Software spend</h3>
+        {live ? (
+          <>
+            <p><strong>{usd(spend.value as number)}</strong> <span className="quiet">current period total</span></p>
+            {finance.topVendors.length > 0 && <p className="quiet">Top vendors: {finance.topVendors.slice(0, 3).map((v) => `${v.vendor} (${usd(v.total)})`).join(", ")}</p>}
+            <FinanceMeta spend={spend} />
+          </>
+        ) : <p><NotMeasured>{finance ? "Not measured" : "Not measured · restricted"}</NotMeasured> {finance ? "No QuickBooks sync yet." : "Only people allowed on Heartbeat see QuickBooks figures."}</p>}
+      </div>
       <div className="card thin">
         <h3>Reported cash exceptions</h3>
         <p><NotMeasured>Not measured · restricted</NotMeasured> Overdraft-fee waivers, funding transfers and the revised wire’s settlement are not verified in VCoS.</p>
         <a href={`${SLACK}p1796683029577009`}>Dec 7 finance exception</a> · <a href="https://qbo.intuit.com/">Open QuickBooks</a>
       </div>
       <div className="f-landmarks">
-        <article className="f-card"><h3>Net cash saved / day</h3><strong>Not measured</strong><div className="f-unknown" aria-hidden="true" /><p className="f-note">Matched bills, less fees and implementation cost. Proposed target: $25/day.</p></article>
+        <article className="f-card"><h3>Net cash saved / day</h3>{cut ? <strong>{usd(cut.perDay)} / day <span className="quiet">{cut.label}</span></strong> : <strong>{notMeasured}</strong>}<div className="f-unknown" aria-hidden="true" /><p className="f-note">{cut ? `Software spend only: ${monthLabel(cut.latest)} vs the previous full month, over the days in ${monthLabel(cut.latest)}. Fees and implementation cost are not in QuickBooks software accounts.` : "Matched bills, less fees and implementation cost."} Proposed target: $25/day.</p></article>
         <article className="f-card"><h3>Hours recaptured</h3><strong>Not measured</strong><div className="f-unknown" aria-hidden="true" /><p className="f-note">Net of setup, review and cleanup. Proposed CEO selling target: 1 hr/week.</p></article>
-        <article className="f-card"><h3>Software spend cut</h3><strong>Not measured</strong><div className="f-unknown" aria-hidden="true" /><p className="f-note">Same scope, before and after. Proposed target: 15% lower monthly spend.</p></article>
+        <article className="f-card"><h3>Software spend cut</h3>{cut ? <strong>{usd(cut.cut)}{cut.pct !== null ? ` (${(cut.pct * 100).toFixed(1)}%)` : ""} <span className="quiet">{cut.label}</span></strong> : <strong>{notMeasured}</strong>}<div className="f-unknown" aria-hidden="true" /><p className="f-note">{cut ? `${monthLabel(cut.latest)}: ${usd(cut.latestTotal)}; baseline ${monthLabel(cut.baseline)}: ${usd(cut.baselineTotal)}. Negative means spend rose.` : "Same scope, before and after."} Proposed target: 15% lower monthly spend.</p></article>
       </div>
       <div className="f-source"><a href="/">VCoS source</a><a href="#sync">Live report gate</a></div>
       <details>
