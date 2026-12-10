@@ -11,6 +11,7 @@ import { getCached } from "@/lib/api-cache";
 import { TOKEN_SOURCE } from "@/lib/heartbeat/qbo-client";
 import { QBO_MESSAGES, qboMessage } from "@/lib/heartbeat/qbo-connect";
 import { canSeeHeartbeat } from "@/lib/heartbeat/access";
+import { connectedBanner } from "@/lib/heartbeat/finance";
 import { readHeartbeat } from "@/lib/heartbeat/read";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +31,7 @@ export default async function HeartbeatPage({ searchParams }: { searchParams?: {
     if (!connected) label = "Connect QuickBooks";
     else if (!synced) label = "Reconnect";
     const q = searchParams?.qbo;
-    if (q === "connected") message = QBO_MESSAGES.connected;
+    if (q === "connected") message = connectedBanner(view.cards.map((c) => c.metric.lastSync), QBO_MESSAGES.connected);
     else if (q === "error") {
       isError = true;
       message = qboMessage(searchParams?.reason) ?? "QuickBooks could not be connected.";

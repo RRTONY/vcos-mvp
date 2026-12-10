@@ -32,7 +32,8 @@ export const dbTokenStore: TokenStore = {
 };
 
 function lastMonths(n: number, now = new Date()) {
-  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0));
+  // End = today (month to date), not the month end: a future end date showed on the page.
+  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (n - 1), 1));
   const f = (d: Date) => d.toISOString().slice(0, 10);
   return { start: f(start), end: f(end) };
