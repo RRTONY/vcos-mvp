@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node scripts/heartbeat.selftest.mjs && node scripts/value-returned-link.selftest.mjs && node scripts/value-returned-clickup.selftest.mjs && node scripts/task-counting.selftest.mjs"
+    "test": "node scripts/briefing-schema.selftest.mjs && node scripts/heartbeat.selftest.mjs && node scripts/value-returned-link.selftest.mjs && node scripts/value-returned-clickup.selftest.mjs && node scripts/task-counting.selftest.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.90.0",

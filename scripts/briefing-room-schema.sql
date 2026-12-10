@@ -1,12 +1,12 @@
 -- Run this once in the Supabase SQL editor to create the Briefing Room store.
 --
 -- One generic document table mirrors the page's original document database:
--- collection ∈ meetings | entries | audit | log | waiting | questions,
+-- collection ∈ meetings | entries | audit | log | waiting | questions | checkins | reminderLog,
 -- id = the document id (meetings use the meeting date, YYYY-MM-DD),
 -- data = the document's fields, exactly as the page reads and writes them.
 create table if not exists briefing_docs (
   collection text not null
-    check (collection in ('meetings', 'entries', 'audit', 'log', 'waiting', 'questions')),
+    check (collection in ('meetings', 'entries', 'audit', 'log', 'waiting', 'questions', 'checkins', 'reminderLog')),
   id text not null,
   meeting_id text,
   data jsonb not null default '{}'::jsonb,
