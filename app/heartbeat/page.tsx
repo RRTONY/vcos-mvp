@@ -6,15 +6,37 @@ import PlaceholderCard from "@/components/heartbeat/PlaceholderCard";
 import PnlCard from "@/components/heartbeat/PnlCard";
 import ReceivablesCard from "@/components/heartbeat/ReceivablesCard";
 import SoftwareSpendCard from "@/components/heartbeat/SoftwareSpendCard";
+import ConnectQuickBooks from "@/components/heartbeat/ConnectQuickBooks";
+import { getCached } from "@/lib/api-cache";
+import { TOKEN_SOURCE } from "@/lib/heartbeat/qbo-client";
+import { QBO_MESSAGES, qboMessage } from "@/lib/heartbeat/qbo-connect";
 import { canSeeHeartbeat } from "@/lib/heartbeat/access";
 import { readHeartbeat } from "@/lib/heartbeat/read";
 
 export const dynamic = "force-dynamic";
 
-export default async function HeartbeatPage() {
+export default async function HeartbeatPage({ searchParams }: { searchParams?: { qbo?: string; reason?: string } }) {
   const h = headers();
   if (!canSeeHeartbeat(h.get("x-user"), h.get("x-role"))) redirect("/");
   const view = await readHeartbeat();
+  const isOwner = h.get("x-role") === "owner";
+  let label = "";
+  let message: string | undefined;
+  let isError = false;
+  if (isOwner) {
+    const saved = await getCached(TOKEN_SOURCE).catch(() => null);
+    const connected = !!saved || !!process.env.QBO_REFRESH_TOKEN;
+    const synced = view.cards.some((c) => c.metric.lastSync);
+    if (!connected) label = "Connect QuickBooks";
+    else if (!synced) label = "Reconnect";
+    const q = searchParams?.qbo;
+    if (q === "connected") message = QBO_MESSAGES.connected;
+    else if (q === "error") {
+      isError = true;
+      message = qboMessage(searchParams?.reason) ?? "QuickBooks could not be connected.";
+      if (!label) label = "Reconnect";
+    }
+  }
   const card = (key: string) => view.cards.find((c) => c.key === key)!;
 
   return (
@@ -23,6 +45,7 @@ export default async function HeartbeatPage() {
       <p className="text-sm text-ink3 mt-1 mb-5">
         Finance at a glance. Read only from QuickBooks. A figure stays blank until it has been synced.
       </p>
+      {isOwner && (label || message) && <ConnectQuickBooks label={label} message={message} isError={isError} />}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <SoftwareSpendCard metric={card("software").metric} detail={card("software").detail} />
         <CashCard metric={card("cash").metric} />
