@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useRefresh } from "./RefreshContext";
 import ValueReturnedLink from "./ValueReturnedLink";
+import HeartbeatLink from "./HeartbeatLink";
 import { useMe } from "@/hooks/useMe";
 import { ANALYTICS_SITES, X_ACCOUNTS, LINKEDIN_ACCOUNTS, SEARCH_CONSOLE_SITES } from "@/lib/constants";
 import { FiRefreshCw } from "react-icons/fi";
@@ -18,7 +19,7 @@ const HEADER_BG = {
 } as const;
 
 export default function Topbar() {
-  const { me, isAdmin } = useMe();
+  const { me, isAdmin, canSeeHeartbeat } = useMe();
   const [dateStr, setDateStr] = useState("");
   const { triggerRefresh } = useRefresh();
   const [refreshing, setRefreshing] = useState(false);
@@ -154,6 +155,7 @@ export default function Topbar() {
         </div>
 
         <ValueReturnedLink isAdmin={isAdmin} />
+        <HeartbeatLink canSeeHeartbeat={canSeeHeartbeat} />
 
         {/* Refresh */}
         <button

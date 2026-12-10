@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { COOKIE_NAME, verifySession } from "@/lib/auth";
 import { getTeamMemberByUsername } from "@/lib/team-db";
+import { canSeeHeartbeat } from "@/lib/heartbeat/access";
 
 export const dynamic = "force-dynamic";
 
@@ -31,5 +32,6 @@ export async function GET(req: NextRequest) {
     role: session.role,
     fullName,
     filesReport,
+    heartbeat: canSeeHeartbeat(session.username, session.role),
   });
 }

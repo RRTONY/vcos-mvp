@@ -17,5 +17,6 @@ export function useMe() {
     me,
     isAdmin: ['admin', 'owner'].includes(me?.role ?? ''),
     isOwner: me?.role === 'owner',
+    canSeeHeartbeat: !!me?.heartbeat,
   }
 }

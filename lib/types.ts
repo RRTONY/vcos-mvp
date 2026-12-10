@@ -127,4 +127,5 @@ export interface Me {
   role: "owner" | "admin" | "user";
   fullName: string | null;
   filesReport: boolean;
+  heartbeat?: boolean;
 }
