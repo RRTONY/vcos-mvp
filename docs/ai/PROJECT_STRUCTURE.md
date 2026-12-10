@@ -59,6 +59,14 @@ Admin-only routes check `isManager()` (`lib/roles.ts`) or `["admin","owner"].inc
 | `constants.ts` | Slack channel ids, ClickUp ids (including the ten personal task lists), thresholds, TTLs |
 | `webwork.ts`, `fireflies.ts`, `google-analytics.ts`, `x-analytics.ts`, `linkedin-analytics.ts` | Other outside systems |
 | `briefing.ts`, `briefing-view.ts` | Briefing Room store and view logic |
+| `site-monitor-handlers.ts` | GET/POST logic of `/api/site-monitor` (cache injected, unit tested); stale after 26h |
+| `site-monitor-record.ts` | Validates and trims a monitor run before it is stored (size and length caps) |
+| `job-alerts.ts` | Scheduled jobs post their failures to #webmaster (tagging Chit) and leave a heartbeat |
+| `cron-auth.ts` | Constant-time cron secret check; fails closed when the secret is unset |
+| `manual-systems.ts` | Default status of the manually managed systems on `/systems` |
+| `clean-text.ts` | Strips and Slack-escapes text from monitored pages before storing or posting |
+| `monitor/*` | Daily site monitor: `checks.spec.ts` (Playwright), `sites.json`, `report.ts` (alert + store), `selftest.mjs`, `fixtures/`. See `docs/ai/project_site_monitor.md` |
+| `app/api/site-monitor/route.ts` | GET last run (cron secret or owner/admin), POST store a run (cron secret) |
 
 ## Supabase tables
 

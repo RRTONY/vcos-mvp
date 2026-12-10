@@ -23,4 +23,5 @@ and [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) (where everything is). Keep bot
   agreed rules for total, overdue, urgent, per person and on time %, with the Nov 24 audit figures
 - [project_heartbeat](project_heartbeat.md): finance page `/heartbeat` (QuickBooks read only, who can see it,
   Not measured / Stale rules, env names)
+- [project_site_monitor](project_site_monitor.md): daily website monitor (checks, where runs are stored, auth, env names, npm scripts)
 - [Briefing Room](../briefing-room.md): CEO Command Centre at `/briefing`

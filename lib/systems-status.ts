@@ -2,7 +2,7 @@ import { authTest } from "./slack";
 import { pingUser } from "./clickup";
 import { pingFireflies } from "./fireflies";
 
-export type SystemStatusLevel = "green" | "amber" | "red";
+export type SystemStatusLevel = "green" | "amber" | "red" | "unknown";
 
 export interface SystemResult {
   system: string;
