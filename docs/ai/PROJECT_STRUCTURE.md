@@ -17,6 +17,7 @@ code, the code wins: fix this file.
 | `/analytics` | `app/analytics/page.tsx` | GA4, X and LinkedIn analytics |
 | `/systems` | `app/systems/page.tsx` | Health of every connected system |
 | `/heartbeat` | `app/heartbeat/page.tsx` + `lib/heartbeat/*` | Finance cards from QuickBooks (read only); owner + `HEARTBEAT_ALLOWED_USERS` only. API `app/api/heartbeat`, job `netlify/functions/heartbeat-refresh.ts` (6h). See `docs/ai/project_heartbeat.md` |
+| `/api/heartbeat/qbo/connect`, `/callback` | `app/api/heartbeat/qbo/*` + `lib/heartbeat/qbo-connect.ts` + `components/heartbeat/ConnectQuickBooks.tsx` | Owner-only Connect QuickBooks OAuth; saves the encrypted refresh token. See `docs/ai/project_heartbeat.md` |
 | `/chatbot` | `app/chatbot/page.tsx` | AI chat over VCoS data (`lib/chat-context.ts`, `lib/vcos-brain.ts`) |
 | `/profile/[username]` | `app/profile/[username]/page.tsx` | One person's tasks, hours, reports |
 | `/settings/people` | `app/settings/people/page.tsx` + `components/settings/*` | Users, team members, access requests, API keys |

@@ -26,3 +26,15 @@ Sam asked for a finance "heartbeat" in VCoS. Phase 1 reads QuickBooks Online, re
   `QBO_REALM_ID`, `QBO_REFRESH_TOKEN`, `QBO_ENVIRONMENT` (sandbox|production), `HEARTBEAT_TOKEN_KEY`,
   `HEARTBEAT_SOFTWARE_ACCOUNTS`.
 - **Tests:** `scripts/heartbeat.selftest.mjs` (in `npm test`).
+- **Connect QuickBooks (owner only):** nobody copies tokens. The owner clicks "Connect QuickBooks" (or
+  "Reconnect") on `/heartbeat`. `GET /api/heartbeat/qbo/connect` (role `owner` only, 403 otherwise; not
+  `canSeeHeartbeat`) sets a random state in a 10-minute httpOnly Secure SameSite=Lax cookie and redirects to
+  Intuit (`scope com.intuit.quickbooks.accounting`). `GET /api/heartbeat/qbo/callback` (owner only) checks the
+  state (timingSafeEqual, then clears the cookie), rejects a `realmId` other than `QBO_REALM_ID`, exchanges the
+  code at the Intuit token URL and saves ONLY the refresh token, AES-256-GCM encrypted, to `heartbeat:qbo:token`
+  (the store the client already reads). It then redirects to `/heartbeat?qbo=connected` or
+  `?qbo=error&reason=<code>`. Tokens are never logged or returned. Logic: `lib/heartbeat/qbo-connect.ts`.
+  Needs `QBO_CLIENT_ID`, `QBO_CLIENT_SECRET`, `QBO_REALM_ID`, `HEARTBEAT_TOKEN_KEY`, and the site URL
+  (`NEXT_PUBLIC_URL` or `URL`). **Chit must add this Redirect URI in the Intuit app (Keys and credentials,
+  for sandbox and production):** `<site URL>/api/heartbeat/qbo/callback`.
+- **Tests:** `scripts/qbo-connect.selftest.mjs` (in `npm test`).
