@@ -1,6 +1,7 @@
 // Pure helpers for the QuickBooks figures shown on Value Returned and Heartbeat.
 // Everything is derived from the cached Heartbeat summaries (lib/heartbeat/read.ts); no QuickBooks call.
 import type { Metric } from "./freshness";
+import { PACIFIC_TZ } from "@/lib/pacific-time";
 import { formatPT } from "@/lib/value-returned-labels";
 
 export interface SpendMonth { month: string; total: number }
@@ -11,7 +12,9 @@ export const monthLabel = (ym: string): string => {
   const i = Number(m) - 1;
   return MONTHS[i] ? `${MONTHS[i]} ${y}` : ym;
 };
-const ymOf = (d: Date) => d.toISOString().slice(0, 7);
+// Pacific calendar date (YYYY-MM-DD) via en-CA; the business month and "today" are Pacific, not UTC.
+const ptDate = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: PACIFIC_TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+const ymOf = (d: Date) => ptDate(d).slice(0, 7);
 const prevYm = (ym: string) => {
   const [y, m] = ym.split("-").map(Number);
   return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
@@ -25,7 +28,7 @@ const daysIn = (ym: string) => {
 export function displayPeriod(period: string, now: number = Date.now()): string {
   const m = /^(\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})/.exec(period);
   if (!m) return period;
-  const today = new Date(now).toISOString().slice(0, 10);
+  const today = ptDate(new Date(now));
   const end = m[2] > today ? today : m[2];
   return `${m[1]} to ${end}` + (end.slice(0, 7) === today.slice(0, 7) ? " (month to date)" : "");
 }

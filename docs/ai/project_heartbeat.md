@@ -47,3 +47,4 @@ Sam asked for a finance "heartbeat" in VCoS. Phase 1 reads QuickBooks Online, re
 - **Period label:** refresh queries now end today (was month end, a future date); `displayPeriod` also clamps old cached
   ends and adds "(month to date)". `/heartbeat?qbo=connected` banner reads "QuickBooks connected · last sync <PT>" once a card synced.
 - **Tests:** `scripts/vr-finance.selftest.mjs` (in `npm test`).
+- `/systems` QuickBooks row is live from the Heartbeat cache rows (status and time only, never figures); a saved admin override still wins. See `lib/qbo-status.ts`.

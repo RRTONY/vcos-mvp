@@ -57,4 +57,11 @@ ok("banner: before any sync keeps the fallback", () => assert.equal(F.connectedB
 ok("banner: after a sync shows newest last sync in PT", () =>
   assert.equal(F.connectedBanner([null, "2026-12-11T18:00:00Z", "2026-12-10T18:00:00Z"], "x"), "QuickBooks connected · last sync Dec 11, 10:00 AM PT"));
 
+ok("Pacific month boundary: UTC already Dec, PT still Nov", () => {
+  const edge = Date.parse("2026-12-01T03:00:00Z"); // Nov 30 19:00 PT
+  const m = [{ month: "2026-09", total: 5 }, { month: "2026-10", total: 10 }, { month: "2026-11", total: 8 }];
+  assert.equal(F.deriveSoftwareCut(m, edge).latest, "2026-10"); // Nov is still the current month in PT
+  assert.equal(F.deriveSoftwareCut(m, Date.parse("2026-12-01T09:00:00Z")).latest, "2026-11");
+  assert.match(F.displayPeriod("2026-11-01 to 2026-11-30", edge), /month to date/);
+});
 console.log(`${n} passed`);

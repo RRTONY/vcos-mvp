@@ -4,7 +4,8 @@ import { buildSystemsStatusSnapshot, type SystemResult } from "@/lib/systems-sta
 import { getSupabase } from "@/lib/supabase";
 import { COOKIE_NAME, verifySession } from "@/lib/auth";
 import { CACHE_TTL_SYSTEMS_MS } from "@/lib/constants";
-import { resolveManual } from "@/lib/manual-systems";
+import { resolveWithLive } from "@/lib/manual-systems";
+import { readQboStatus } from "@/lib/qbo-status-read";
 
 // Systems that are manually managed - stored in Supabase system_statuses table
 const MANUAL_SYSTEM_KEYS = [
@@ -29,7 +30,8 @@ export async function GET() {
   const manualMap: Record<string, SystemResult> = {};
   for (const key of MANUAL_SYSTEM_KEYS) {
     const row = manualRows?.find((r) => r.system_key === key);
-    const r = resolveManual(key, row);
+    // QuickBooks is live from the Heartbeat cache; a stored admin row still overrides it.
+    const r = resolveWithLive(key, row, key === "QuickBooks" && !row ? await readQboStatus() : null);
     manualMap[key] = {
       system: key,
       status: r.status,
