@@ -61,13 +61,10 @@ await ok("header link: shown for admin/owner, points at /value-returned, hidden 
   assert.equal(h(Link, { isAdmin: false }), "");
 });
 
-await ok("header Heartbeat button is gated by the heartbeat flag (same flag as the nav tab)", () => {
-  const HB = require(path.join(root, "components/HeartbeatLink.tsx")).default;
-  const html = h(HB, { canSeeHeartbeat: true });
-  assert.ok(html.includes('href="/heartbeat"') && html.includes('aria-label="Heartbeat"') && html.includes("hidden sm:inline"));
-  assert.equal(h(HB, { canSeeHeartbeat: false }), "");
+await ok("Heartbeat is a nav tab only (no header button); gated by the heartbeat flag", () => {
+  assert.ok(!fs.existsSync(path.join(root, "components/HeartbeatLink.tsx")));
   const top = fs.readFileSync(path.join(root, "components/Topbar.tsx"), "utf8");
-  assert.ok(top.includes("<HeartbeatLink canSeeHeartbeat={canSeeHeartbeat} />"));
+  assert.ok(!top.includes("HeartbeatLink"));
   assert.ok(Nav.includes("canSeeHeartbeat ? [HEARTBEAT_TAB]"));
   assert.ok(fs.readFileSync(path.join(root, "hooks/useMe.ts"), "utf8").includes("canSeeHeartbeat: !!me?.heartbeat"));
 });
