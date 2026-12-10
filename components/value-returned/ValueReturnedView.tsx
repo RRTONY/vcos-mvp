@@ -83,7 +83,7 @@ export default function ValueReturnedView({ data }: { data: ValueReturnedData })
                 <div className="metric" key={f.source}>
                   <div className="value-line">
                     <strong>{label} GA4 sessions</strong>
-                    {s ? <span className="delta" data-state={b.state}>{`${n(s.yesterday.sessions)} ${b.state === "live" ? "yesterday" : "at last sync"}`}</span> : <span className="ungraded">Feed missing</span>}
+                    {s ? <span className="delta" data-state={b.state}>{`${n(s.yesterday.sessions)} ${b.state === "live" ? "yesterday" : "in last snapshot"}`}</span> : <span className="ungraded">Feed missing</span>}
                   </div>
                   <div className="rail unknown" />
                   <Meta feed={f} period={s ? periodLabel(f, `yesterday; today so far ${n(s.today.sessions)}`) : "n/a"} />

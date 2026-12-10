@@ -208,8 +208,8 @@ function GaCard({ data, i }: D & { i: number }) {
         <>
           {stale ? (
             <>
-              <div className="kpi">{n(s.yesterday.sessions)} <span className="badge-stale kpi-tag" data-state="stale">Stale</span></div>
-              <p className="quiet">{`sessions at last sync · ${n(s.yesterday.pageviews)} views`}</p>
+              <div className="kpi kpi-stale" data-state={b.state}>{n(s.yesterday.sessions)}</div>
+              <p className="quiet">{`sessions in the last snapshot · ${n(s.yesterday.pageviews)} views`}</p>
             </>
           ) : (
             <>

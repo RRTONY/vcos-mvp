@@ -227,7 +227,7 @@
 .vr .vr-nav{display:flex;gap:13px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line)}
 .vr .feed-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.78rem;color:var(--dim);margin-top:.4rem}
 .vr .badge-live{color:var(--good);font-weight:800}.vr .badge-stale{color:var(--warn);font-weight:800}.vr .badge-missing{color:var(--dim);font-weight:800}
-.vr .badge-stale.kpi-tag{font-size:.75rem;margin-left:6px;vertical-align:middle}
+.vr .kpi-stale{color:var(--dim)}
 .vr .big{font:700 1.6rem/1.1 Georgia,serif;color:var(--ink)}
 .vr .nm{background:repeating-linear-gradient(135deg,#e1d8c8,#e1d8c8 4px,#f7f2e9 4px,#f7f2e9 8px);display:inline-block;padding:2px 10px;border-radius:6px;color:var(--dim);font-size:.9rem;font-weight:700}
 .vr .feed-table{width:100%;border-collapse:collapse;font-size:.88rem;margin:.5rem 0}.vr .feed-table td,.vr .feed-table th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
