@@ -1,5 +1,6 @@
 import { ANALYTICS_SITES } from "@/lib/constants";
 import type { ValueReturnedData } from "@/lib/value-returned";
+import { periodLabel, staleLabel } from "@/lib/value-returned-labels";
 import CopyBrief from "./CopyBrief";
 import TeamTabs from "./TeamTabs";
 import { Meta, NotMeasured, SOON, n } from "./parts";
@@ -204,7 +205,7 @@ function GaCard({ data, i }: D & { i: number }) {
       {s ? (
         <>
           <div className="kpi">{n(s.yesterday.sessions)}</div>
-          <p className="quiet">sessions yesterday · {n(s.yesterday.pageviews)} views</p>
+          <p className="quiet">{staleLabel(f) ? `sessions at last sync · ${n(s.yesterday.pageviews)} views` : `sessions yesterday · ${n(s.yesterday.pageviews)} views`}</p>
         </>
       ) : (
         <>
@@ -213,7 +214,7 @@ function GaCard({ data, i }: D & { i: number }) {
         </>
       )}
       <div className="rail unknown" />
-      <Meta feed={f} period={s ? "yesterday" : "n/a"} />
+      <Meta feed={f} period={s ? periodLabel(f, "yesterday") : "Not measured"} />
     </div>
   );
 }
@@ -247,7 +248,7 @@ export function Growth({ data }: D) {
           <ol>{pages.slice(0, 10).map((p) => <li key={p.path}><a href={`https://ramprate.com${p.path}`}>{p.path}</a> <b> · {n(p.pageviews)} views</b></li>)}</ol>
         ) : <p><NotMeasured /> No page rows in the snapshot.</p>}
         <p className="quiet snapshot-note">Page views are not reader intent or qualified leads.</p>
-        {rr && <Meta feed={rr} period="yesterday" />}
+        {rr && <Meta feed={rr} period={periodLabel(rr, "yesterday")} />}
       </div>
       <div className="card thin">
         <h3>RampRate conversion chain</h3>
