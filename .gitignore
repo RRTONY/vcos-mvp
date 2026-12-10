@@ -17,3 +17,6 @@ npm-debug.log*
 # OS
 .DS_Store
 Thumbs.db
+
+# Netlify local build output and CLI state (never commit)
+.netlify/
