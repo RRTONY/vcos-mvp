@@ -38,4 +38,18 @@ ok("plain task and empty-field task are not records", () => {
   assert.equal(T.isRecordTask({ list: { id: "901114764205" }, custom_fields: [{ name: "Delivery Owner", value: null }] }), false);
 });
 ok("same field in another personal list is not excluded", () => assert.equal(T.isRecordTask(rec("901115370770", "NDA")), false));
+ok("DST: spring forward 2027-03-14 (PST 00:00 = 08:00Z, day is 23h)", () => {
+  const start = Date.UTC(2027, 2, 14, 8, 0);
+  for (const t of [Date.UTC(2027, 2, 14, 8, 0), Date.UTC(2027, 2, 14, 9, 59), Date.UTC(2027, 2, 14, 10, 0), Date.UTC(2027, 2, 14, 19, 0), Date.UTC(2027, 2, 15, 6, 59)])
+    assert.equal(T.startOfTodayPT(t), start);
+  assert.equal(T.startOfTodayPT(Date.UTC(2027, 2, 15, 7, 0)), Date.UTC(2027, 2, 15, 7, 0)); // Mar 15 is PDT
+  assert.equal(T.startOfTodayPT(Date.UTC(2027, 2, 14, 7, 59)), Date.UTC(2027, 2, 13, 8, 0));
+});
+ok("DST: fall back 2026-11-01 (PDT 00:00 = 07:00Z, day is 25h)", () => {
+  const start = Date.UTC(2026, 10, 1, 7, 0);
+  for (const t of [Date.UTC(2026, 10, 1, 7, 0), Date.UTC(2026, 10, 1, 8, 30), Date.UTC(2026, 10, 1, 9, 30), Date.UTC(2026, 10, 1, 15, 0), Date.UTC(2026, 10, 2, 7, 59)])
+    assert.equal(T.startOfTodayPT(t), start);
+  assert.equal(T.startOfTodayPT(Date.UTC(2026, 10, 2, 8, 0)), Date.UTC(2026, 10, 2, 8, 0)); // Nov 2 is PST
+  assert.equal(T.startOfTodayPT(Date.UTC(2026, 10, 1, 6, 59)), Date.UTC(2026, 9, 31, 7, 0));
+});
 console.log(n + " passed");

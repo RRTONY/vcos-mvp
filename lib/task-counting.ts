@@ -2,18 +2,34 @@
 
 const TZ = "America/Los_Angeles";
 
-/** ms timestamp of 00:00 today in America/Los_Angeles. */
-export function startOfTodayPT(nowMs: number): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: TZ,
-    hourCycle: "h23",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).formatToParts(new Date(nowMs));
+const ptFmt = new Intl.DateTimeFormat("en-US", {
+  timeZone: TZ,
+  hourCycle: "h23",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
+
+function ptParts(ms: number) {
+  const parts = ptFmt.formatToParts(new Date(ms));
   const g = (t: string) => parseInt(parts.find((p) => p.type === t)?.value ?? "0", 10);
-  const sinceMidnight = (g("hour") * 3600 + g("minute") * 60 + g("second")) * 1000;
-  return nowMs - sinceMidnight - (nowMs % 1000);
+  return { y: g("year"), mo: g("month"), d: g("day"), h: g("hour"), mi: g("minute"), s: g("second") };
+}
+
+/** ms timestamp of 00:00 today in America/Los_Angeles (DST-safe: uses that date's own offset). */
+export function startOfTodayPT(nowMs: number): number {
+  const { y, mo, d } = ptParts(nowMs);
+  const utcMidnight = Date.UTC(y, mo - 1, d, 0, 0, 0);
+  // Pacific is UTC-7 (PDT) or UTC-8 (PST); keep the one that formats back to 00:00 on that date.
+  for (const offsetH of [7, 8]) {
+    const cand = utcMidnight + offsetH * 3600000;
+    const p = ptParts(cand);
+    if (p.y === y && p.mo === mo && p.d === d && p.h === 0 && p.mi === 0 && p.s === 0) return cand;
+  }
+  return utcMidnight + 8 * 3600000;
 }
 
 /** Overdue = due before the start of today (Pacific). Due today is not overdue; no due date never. */
