@@ -54,7 +54,7 @@ Admin-only routes check `isManager()` (`lib/roles.ts`) or `["admin","owner"].inc
 | `api-cache.ts` | `vcos_api_cache` table: stale-while-revalidate snapshots, circuit breaker |
 | `auth.ts`, `password.ts`, `roles.ts` | Session cookie, password hashing, role checks |
 | `admin-notify.ts` | Resolving a person's Slack user id, admin alerts |
-| `constants.ts` | Slack channel ids, ClickUp ids (including the nine personal task lists), thresholds, TTLs |
+| `constants.ts` | Slack channel ids, ClickUp ids (including the ten personal task lists), thresholds, TTLs |
 | `webwork.ts`, `fireflies.ts`, `google-analytics.ts`, `x-analytics.ts`, `linkedin-analytics.ts` | Other outside systems |
 | `briefing.ts`, `briefing-view.ts` | Briefing Room store and view logic |
 
@@ -90,7 +90,7 @@ Jobs call the app with the `x-cron-secret` header (`CRON_SECRET`).
 
 | System | Used for | Key ids |
 | --- | --- | --- |
-| ClickUp | Tasks (only the nine personal lists count) | Workspace `10643959`, lists in `CLICKUP_PERSONAL_TASK_LISTS` |
+| ClickUp | Tasks (only the ten personal lists count) | Workspace `10643959`, lists in `CLICKUP_PERSONAL_TASK_LISTS` |
 | Slack | Weekly reports, reminders, briefs, DMs (VCOS Bot) | `#weeklyreports` `C08K6KM53FV`, admin channel `C08MKQ2PH2R` |
 | WebWork | Hours tracked | `WEBWORK_*` env |
 | Fireflies | Meetings | `FIREFLIES_API_KEY` |
