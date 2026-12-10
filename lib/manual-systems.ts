@@ -20,3 +20,13 @@ export function resolveManual(key: string, row: Row): { status: ManualStatus; de
   if (row) return { status: row.status as ManualStatus, detail: row.detail };
   return MANUAL_DEFAULTS[key];
 }
+
+/** Stored row wins; no row and a live status for the key -> live; else the default. */
+export function resolveWithLive(
+  key: string,
+  row: Row,
+  live: { status: ManualStatus; detail: string } | null,
+): { status: ManualStatus; detail: string } {
+  if (row) return resolveManual(key, row);
+  return live ?? resolveManual(key, row);
+}
