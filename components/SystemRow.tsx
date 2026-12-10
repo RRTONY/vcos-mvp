@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { IconType } from "react-icons";
 import { FiChevronDown, FiEdit2, FiExternalLink } from "react-icons/fi";
 
-type Status = "green" | "amber" | "red";
+type Status = "green" | "amber" | "red" | "unknown";
 
 interface SystemRowProps {
   icon: IconType;
@@ -24,6 +24,7 @@ const STATUS: Record<Status, { pill: string; label: string; tile: string }> = {
   green: { pill: "green", label: "Online", tile: "bg-success-light text-success-dark" },
   amber: { pill: "amber", label: "Degraded", tile: "bg-warning-light text-warning-dark" },
   red: { pill: "red", label: "Down", tile: "bg-danger-light text-danger-dark" },
+  unknown: { pill: "slate", label: "Unknown", tile: "bg-slate-light text-slate-dark" },
 };
 
 export default function SystemRow({
@@ -120,6 +121,7 @@ export default function SystemRow({
             <option value="green">Online</option>
             <option value="amber">Degraded</option>
             <option value="red">Down</option>
+            <option value="unknown">Unknown</option>
           </select>
           <input
             value={editDetail}

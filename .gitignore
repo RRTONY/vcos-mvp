@@ -18,6 +18,11 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
+# site monitor output
+monitor/results.json
+test-results/
+playwright-report/
+
 # Netlify local build output and CLI state (never commit)
 .netlify/
 *.tsbuildinfo

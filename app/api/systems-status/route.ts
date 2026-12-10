@@ -4,8 +4,7 @@ import { buildSystemsStatusSnapshot, type SystemResult } from "@/lib/systems-sta
 import { getSupabase } from "@/lib/supabase";
 import { COOKIE_NAME, verifySession } from "@/lib/auth";
 import { CACHE_TTL_SYSTEMS_MS } from "@/lib/constants";
-
-type Status = "green" | "amber" | "red";
+import { resolveManual } from "@/lib/manual-systems";
 
 // Systems that are manually managed - stored in Supabase system_statuses table
 const MANUAL_SYSTEM_KEYS = [
@@ -19,17 +18,6 @@ const MANUAL_SYSTEM_KEYS = [
   "Manus/AI",
 ];
 
-const MANUAL_DEFAULTS: Record<string, { status: Status; detail: string }> = {
-  Gmail: { status: "green", detail: "Operational" },
-  "BILL.com": { status: "green", detail: "Operational" },
-  QuickBooks: { status: "green", detail: "Operational" },
-  Bitwarden: { status: "green", detail: "Operational" },
-  Braintrust: { status: "green", detail: "Operational" },
-  "Email Meter": { status: "green", detail: "Operational" },
-  WebWork: { status: "green", detail: "Operational" },
-  "Manus/AI": { status: "green", detail: "Operational" },
-};
-
 export async function GET() {
   const sb = getSupabase();
 
@@ -41,16 +29,14 @@ export async function GET() {
   const manualMap: Record<string, SystemResult> = {};
   for (const key of MANUAL_SYSTEM_KEYS) {
     const row = manualRows?.find((r) => r.system_key === key);
-    manualMap[key] = row
-      ? {
-          system: key,
-          status: row.status as Status,
-          detail: row.detail,
-          manual: true,
-          updatedBy: row.updated_by,
-          updatedAt: row.updated_at,
-        }
-      : { system: key, ...MANUAL_DEFAULTS[key], manual: true };
+    const r = resolveManual(key, row);
+    manualMap[key] = {
+      system: key,
+      status: r.status,
+      detail: r.detail,
+      manual: true,
+      ...(row ? { updatedBy: row.updated_by, updatedAt: row.updated_at } : {}),
+    };
   }
 
   // Use cached live checks to avoid hitting external APIs on every page load
