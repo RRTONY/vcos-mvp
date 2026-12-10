@@ -22,5 +22,10 @@ ok("data null with a time = Not measured", () => assert.equal(L.staleLabel({ fet
 ok("data without a time = stale, unknown sync", () => assert.equal(L.staleLabel({ fetchedAt: null, data: 1 }, now), "Stale · last sync unknown"));
 ok("periodLabel keeps 'yesterday' only when fresh", () => assert.equal(L.periodLabel(feed(3), "yesterday", now), "yesterday"));
 ok("periodLabel never says yesterday when stale", () => assert.doesNotMatch(L.periodLabel(feed(100), "yesterday", now), /yesterday/));
-ok("periodLabel missing", () => assert.equal(L.periodLabel({ fetchedAt: null, data: null }, "yesterday", now), "Not measured"));
+ok("periodLabel missing = n/a (Not measured only in badge)", () => assert.equal(L.periodLabel({ fetchedAt: null, data: null }, "yesterday", now), "n/a"));
+ok("periodLabel stale never repeats the Stale label", () => assert.equal(L.periodLabel(feed(100), "yesterday", now, "day before last sync"), "day before last sync"));
+ok("feedBadge fresh", () => assert.deepEqual(L.feedBadge(feed(2), now), { state: "live", text: "live" }));
+ok("feedBadge stale: class state and text agree", () => { const b = L.feedBadge(feed(100), now); assert.equal(b.state, "stale"); assert.match(b.text, /^Stale/); });
+ok("feedBadge no data: missing + Not measured", () => assert.deepEqual(L.feedBadge({ fetchedAt: null, data: null }, now), { state: "missing", text: "Not measured" }));
+ok("feedBadge data without time: stale, never live", () => assert.equal(L.feedBadge({ fetchedAt: null, data: 1 }, now).state, "stale"));
 console.log(`${n} passed`);

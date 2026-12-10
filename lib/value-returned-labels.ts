@@ -32,7 +32,15 @@ export function staleLabel(feed: FeedLike, now: number = Date.now()): string | n
   return null;
 }
 
-/** Period text: the given fresh wording, or the stale / not-measured label. Never a fixed "yesterday" on old data. */
-export function periodLabel(feed: FeedLike, freshText: string, now: number = Date.now()): string {
-  return staleLabel(feed, now) ?? freshText;
+/** Badge state and text from ONE freshness result, so colour and words cannot disagree. */
+export function feedBadge(feed: FeedLike, now: number = Date.now()): { state: "live" | "stale" | "missing"; text: string } {
+  const label = staleLabel(feed, now);
+  if (label == null) return { state: "live", text: "live" };
+  return { state: label === "Not measured" ? "missing" : "stale", text: label };
+}
+
+/** Period text: the normal range while fresh; stale keeps a range (never "yesterday"); no data = "n/a". The stale / not-measured wording lives only in the badge. */
+export function periodLabel(feed: FeedLike, freshText: string, now: number = Date.now(), staleText: string = "n/a"): string {
+  const b = feedBadge(feed, now);
+  return b.state === "live" ? freshText : b.state === "stale" ? staleText : "n/a";
 }
