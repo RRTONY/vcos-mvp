@@ -23,7 +23,8 @@ ok("data without a time = stale, unknown sync", () => assert.equal(L.staleLabel(
 ok("periodLabel keeps 'yesterday' only when fresh", () => assert.equal(L.periodLabel(feed(3), "yesterday", now), "yesterday"));
 ok("periodLabel never says yesterday when stale", () => assert.doesNotMatch(L.periodLabel(feed(100), "yesterday", now), /yesterday/));
 ok("periodLabel missing = n/a (Not measured only in badge)", () => assert.equal(L.periodLabel({ fetchedAt: null, data: null }, "yesterday", now), "n/a"));
-ok("periodLabel stale never repeats the Stale label", () => assert.equal(L.periodLabel(feed(100), "yesterday", now, "day before last sync"), "day before last sync"));
+ok("periodLabel stale defaults to n/a (no unverified day)", () => assert.equal(L.periodLabel(feed(100), "yesterday", now), "n/a"));
+ok("periodLabel stale uses the snapshot's own range when given", () => assert.equal(L.periodLabel(feed(100), "yesterday", now, "2026-11-01 to 2026-11-28"), "2026-11-01 to 2026-11-28"));
 ok("feedBadge fresh", () => assert.deepEqual(L.feedBadge(feed(2), now), { state: "live", text: "live" }));
 ok("feedBadge stale: class state and text agree", () => { const b = L.feedBadge(feed(100), now); assert.equal(b.state, "stale"); assert.match(b.text, /^Stale/); });
 ok("feedBadge no data: missing + Not measured", () => assert.deepEqual(L.feedBadge({ fetchedAt: null, data: null }, now), { state: "missing", text: "Not measured" }));

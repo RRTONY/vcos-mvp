@@ -1,6 +1,6 @@
 import { ANALYTICS_SITES, SEARCH_CONSOLE_SITES } from "@/lib/constants";
 import type { ValueReturnedData } from "@/lib/value-returned";
-import { periodLabel, staleLabel } from "@/lib/value-returned-labels";
+import { feedBadge, periodLabel } from "@/lib/value-returned-labels";
 import { Card, Meta, NotMeasured, n, ymd } from "./parts";
 import { Commercial, Corrections, DecisionDesk, Evidence, Finance, Gate, Growth, Hr, Meetings, Operations, Team, Travel } from "./Sections";
 
@@ -77,12 +77,13 @@ export default function ValueReturnedView({ data }: { data: ValueReturnedData })
             </div>
             {ga4.map((f, i) => {
               const s = f.data;
+              const b = feedBadge(f);
               const label = ANALYTICS_SITES[i].label;
               return (
                 <div className="metric" key={f.source}>
                   <div className="value-line">
                     <strong>{label} GA4 sessions</strong>
-                    {s ? <span className="delta" data-state={f.state}>{staleLabel(f) ? staleLabel(f) : `${n(s.yesterday.sessions)} yesterday`}</span> : <span className="ungraded">Feed missing</span>}
+                    {s ? <span className="delta" data-state={b.state}>{`${n(s.yesterday.sessions)} ${b.state === "live" ? "yesterday" : "at last sync"}`}</span> : <span className="ungraded">Feed missing</span>}
                   </div>
                   <div className="rail unknown" />
                   <Meta feed={f} period={s ? periodLabel(f, `yesterday; today so far ${n(s.today.sessions)}`) : "n/a"} />
