@@ -85,7 +85,7 @@ export default function ValueReturnedView({ data }: { data: ValueReturnedData })
                     {s ? <span className="delta" data-state={f.state}>{staleLabel(f) ? staleLabel(f) : `${n(s.yesterday.sessions)} yesterday`}</span> : <span className="ungraded">Feed missing</span>}
                   </div>
                   <div className="rail unknown" />
-                  <Meta feed={f} period={s ? periodLabel(f, `yesterday; today so far ${n(s.today.sessions)}`) : "Not measured"} />
+                  <Meta feed={f} period={s ? periodLabel(f, `yesterday; today so far ${n(s.today.sessions)}`) : "n/a"} />
                 </div>
               );
             })}
