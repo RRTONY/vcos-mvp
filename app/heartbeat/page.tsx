@@ -54,7 +54,12 @@ export default async function HeartbeatPage({ searchParams }: { searchParams?: {
       </p>
       <HeartbeatTabs
         panels={{
-          overview: <UnsignedContracts state={contracts} />,
+          overview: (
+            <>
+              {vr?.flag}
+              <UnsignedContracts state={contracts} />
+            </>
+          ),
           finance: (
             <>
               {isOwner && (label || message) && <ConnectQuickBooks label={label} message={message} isError={isError} />}

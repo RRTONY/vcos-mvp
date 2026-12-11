@@ -8,7 +8,7 @@ import { VrBetterment, VrConnections, VrHero, VrShell } from "@/components/value
 import { Commercial, Corrections, DecisionDesk, Evidence, Finance, Gate, Growth, Hr, Meetings, Operations, Team, Travel } from "@/components/value-returned/Sections";
 import "@/components/value-returned/value-returned.css";
 
-export type VrPanels = Record<"finance" | "operations" | "team" | "sales" | "evidence", React.ReactNode>;
+export type VrPanels = Record<"flag" | "finance" | "operations" | "team" | "sales" | "evidence", React.ReactNode>;
 
 /** Value returned, split into Heartbeat tab panels. Admins and owners only (checked on the server); null otherwise. */
 export async function loadValueReturnedPanels(): Promise<VrPanels | null> {
@@ -21,15 +21,15 @@ export async function loadValueReturnedPanels(): Promise<VrPanels | null> {
   const finance: FinanceVR | null = hb
     ? financeForViewer(true, { spend: hb.cards.find((c) => c.key === "software")!.metric, months: hb.software?.months ?? null, topVendors: hb.software?.topVendors ?? [] })
     : null;
-  const wrap = (n: React.ReactNode) => <div className="mt-4"><VrShell flag={false}>{n}</VrShell></div>;
+  const wrap = (n: React.ReactNode) => <div className="mt-4"><VrShell>{n}</VrShell></div>;
   return {
+    flag: <VrShell><span /></VrShell>,
     finance: wrap(<Finance finance={finance} />),
     operations: wrap(<><Operations data={data} /><Meetings data={data} /></>),
     team: wrap(<><Hr /><div className="layout mt-[22px]"><div className="desktop"><Team /></div><Travel /></div></>),
     sales: wrap(<><Commercial data={data} /><DecisionDesk /><Growth data={data} /></>),
     evidence: wrap(
       <>
-        <div className="flag">OWNER-ONLY PREVIEW · NOT A GENERATED REPORT</div>
         <VrHero data={data} />
         <Gate />
         <VrConnections data={data} />

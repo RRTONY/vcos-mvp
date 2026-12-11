@@ -20,7 +20,9 @@ code, the code wins: fix this file.
 | `/systems` QuickBooks row | `lib/qbo-status.ts` (+ `qbo-status-read.ts`) + `app/api/systems-status/route.ts` | Status and sync time only (green <24h, amber stale, red failing, unknown not connected) from `heartbeat:qbo:*` cache rows; admin override row wins. Tests `tests/qbo-status.test.mts` |
 | `/api/heartbeat/qbo/connect`, `/callback` | `app/api/heartbeat/qbo/*` + `lib/heartbeat/qbo-connect.ts` + `components/heartbeat/ConnectQuickBooks.tsx` | Owner-only Connect QuickBooks OAuth; saves the encrypted refresh token. See `docs/ai/project_heartbeat.md` |
 | `components/heartbeat/UnsignedContracts.tsx` | Heartbeat card listing unsigned contracts (read only); data from `lib/heartbeat/contracts.ts` |
-| `components/heartbeat/ValueReturnedSection.tsx` | Heartbeat section on `/heartbeat` that embeds `ValueReturnedView` (rendered by `app/heartbeat/page.tsx`; file header says "embedded in Heartbeat") |
+| `components/heartbeat/ValueReturnedSection.tsx` | Exports `loadValueReturnedPanels()`: loads value-returned data once and returns one panel per Heartbeat tab (Finance, Operations, Team & Payroll, Sales & BD, Evidence) built from the `ValueReturnedView` pieces; null for non-managers (used by `app/heartbeat/page.tsx`) |
+| `components/heartbeat/HeartbeatTabs.tsx` | Client tab bar for `/heartbeat` (shared `TabBar`); active tab from `?tab=`, empty panels hide their tab. Parsing in `lib/heartbeat/tabs.ts` |
+| `lib/heartbeat/tabs.ts` | Heartbeat tab ids and `parseHeartbeatTab` (unknown falls back to Overview; `?qbo=connected` or `error` opens Finance). Tests `tests/heartbeat-tabs.test.mts` |
 | `lib/heartbeat/contracts.ts` | Unsigned contracts read from heartbeat_inbox (read only, server Supabase client); falls back to not connected. Test `scripts/heartbeat-contracts.selftest.mjs` |
 | `scripts/heartbeat-contracts.selftest.mjs` | Self-test for `lib/heartbeat/contracts.ts` (run with node via `npm test`) |
 | `/chatbot` | `app/chatbot/page.tsx` | AI chat over VCoS data (`lib/chat-context.ts`, `lib/vcos-brain.ts`) |
