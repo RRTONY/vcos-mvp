@@ -20,9 +20,9 @@ code, the code wins: fix this file.
 | `/systems` QuickBooks row | `lib/qbo-status.ts` (+ `qbo-status-read.ts`) + `app/api/systems-status/route.ts` | Status and sync time only (green <24h, amber stale, red failing, unknown not connected) from `heartbeat:qbo:*` cache rows; admin override row wins. Tests `tests/qbo-status.test.mts` |
 | `/api/heartbeat/qbo/connect`, `/callback` | `app/api/heartbeat/qbo/*` + `lib/heartbeat/qbo-connect.ts` + `components/heartbeat/ConnectQuickBooks.tsx` | Owner-only Connect QuickBooks OAuth; saves the encrypted refresh token. See `docs/ai/project_heartbeat.md` |
 | `components/heartbeat/UnsignedContracts.tsx` | Heartbeat card listing unsigned contracts (read only); data from `lib/heartbeat/contracts.ts` |
-| `components/heartbeat/ValueReturnedSection.tsx` | Heartbeat section rendered inside `/value-returned` |
+| `components/heartbeat/ValueReturnedSection.tsx` | Heartbeat section on `/heartbeat` that embeds `ValueReturnedView` (rendered by `app/heartbeat/page.tsx`; file header says "embedded in Heartbeat") |
 | `lib/heartbeat/contracts.ts` | Unsigned-contracts lookup and shaping for the Heartbeat inbox. Test `scripts/heartbeat-contracts.selftest.mjs` |
-| `scripts/heartbeat-contracts.selftest.mjs` | Self-test for `lib/heartbeat/contracts.ts` (run with vitest or node) |
+| `scripts/heartbeat-contracts.selftest.mjs` | Self-test for `lib/heartbeat/contracts.ts` (run with node via `npm test`) |
 | `/chatbot` | `app/chatbot/page.tsx` | AI chat over VCoS data (`lib/chat-context.ts`, `lib/vcos-brain.ts`) |
 | `/profile/[username]` | `app/profile/[username]/page.tsx` | One person's tasks, hours, reports |
 | `/settings/people` | `app/settings/people/page.tsx` + `components/settings/*` | Users, team members, access requests, API keys |
