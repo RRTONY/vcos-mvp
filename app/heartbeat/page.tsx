@@ -14,7 +14,7 @@ import { canSeeHeartbeat } from "@/lib/heartbeat/access";
 import { connectedBanner } from "@/lib/heartbeat/finance";
 import HeartbeatTabs from "@/components/heartbeat/HeartbeatTabs";
 import UnsignedContracts from "@/components/heartbeat/UnsignedContracts";
-import ValueReturnedSection from "@/components/heartbeat/ValueReturnedSection";
+import { loadValueReturnedPanels } from "@/components/heartbeat/ValueReturnedSection";
 import { readContracts } from "@/lib/heartbeat/contracts";
 import { readHeartbeat } from "@/lib/heartbeat/read";
 
@@ -43,6 +43,7 @@ export default async function HeartbeatPage({ searchParams }: { searchParams?: {
     }
   }
   const contracts = await readContracts();
+  const vr = await loadValueReturnedPanels();
   const card = (key: string) => view.cards.find((c) => c.key === key)!;
 
   return (
@@ -67,9 +68,13 @@ export default async function HeartbeatPage({ searchParams }: { searchParams?: {
                   <PlaceholderCard key={p.key} title={p.title} source={p.source} />
                 ))}
               </div>
+              {vr?.finance}
             </>
           ),
-          evidence: <ValueReturnedSection />,
+          operations: vr?.operations ?? null,
+          team: vr?.team ?? null,
+          sales: vr?.sales ?? null,
+          evidence: vr?.evidence ?? null,
         }}
       />
     </div>

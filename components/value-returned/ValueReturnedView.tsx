@@ -19,7 +19,19 @@ const ELEMENTS = [
     svg: <path d="M24 5c4 9 1 15-2 19 6-1 8-5 9-9 9 7 11 17 6 23-6 8-20 8-26 0-5-7-2-17 4-22-1 7 2 11 5 12-2-9 2-15 4-23z" fill="none" stroke="currentColor" strokeWidth="2" /> },
 ] as const;
 
-export default function ValueReturnedView({ data, finance = null }: { data: ValueReturnedData; finance?: FinanceVR | null }) {
+/** Wrapper that carries the .vr scope; every section below renders inside it. */
+export function VrShell({ children, flag = true }: { children: React.ReactNode; flag?: boolean }) {
+  return (
+    <div className="vr">
+      <div className="vr-wrap">
+        {flag && <div className="flag">OWNER-ONLY PREVIEW · NOT A GENERATED REPORT</div>}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function VrHero({ data }: { data: ValueReturnedData }) {
   const { clickup, pipeline, fireflies, slack, webwork, ga4, searchConsole } = data;
   const cu = clickup.data;
   const owners = cu?.assigneeStats ? Object.entries(cu.assigneeStats).sort((a, b) => b[1].total - a[1].total) : [];
@@ -27,11 +39,8 @@ export default function ValueReturnedView({ data, finance = null }: { data: Valu
   const members = webwork.data?.members ?? [];
   const sum = (f: (m: (typeof members)[number]) => number) => members.reduce((s, m) => s + f(m), 0);
   const ga4Live = ga4.find((f) => f.data);
-
   return (
-    <div className="vr">
-      <div className="vr-wrap">
-        <div className="flag">OWNER-ONLY PREVIEW · NOT A GENERATED REPORT</div>
+    <>
         <section className="hero ux-hero">
           <div>
             <p className="eyebrow">Heartbeat · cross-system evidence</p>
@@ -82,8 +91,20 @@ export default function ValueReturnedView({ data, finance = null }: { data: Valu
           </aside>
         </section>
 
-        <Gate />
+    </>
+  );
+}
 
+export function VrConnections({ data }: { data: ValueReturnedData }) {
+  const { clickup, pipeline, fireflies, slack, webwork, ga4, searchConsole } = data;
+  const cu = clickup.data;
+  const owners = cu?.assigneeStats ? Object.entries(cu.assigneeStats).sort((a, b) => b[1].total - a[1].total) : [];
+  const meetings = fireflies.data?.meetings ?? [];
+  const members = webwork.data?.members ?? [];
+  const sum = (f: (m: (typeof members)[number]) => number) => members.reduce((s, m) => s + f(m), 0);
+  const ga4Live = ga4.find((f) => f.data);
+  return (
+    <>
         <section className="section connect" id="connections" aria-labelledby="connection-title">
           <p className="eyebrow">One front door · private evidence workspace</p>
           <h2 id="connection-title">What’s actually connected?</h2>
@@ -139,11 +160,13 @@ export default function ValueReturnedView({ data, finance = null }: { data: Valu
           {!ga4Live && <p className="quiet">No GA4 snapshot is cached yet.</p>}
         </section>
 
-        <Operations data={data} />
-        <Hr />
-        <Commercial data={data} />
-        <Meetings data={data} />
+    </>
+  );
+}
 
+export function VrBetterment() {
+  return (
+    <>
         <section className="board-story" id="betterment" aria-labelledby="betterment-title">
           <div className="story-lead">
             <p className="eyebrow">The betterment story</p>
@@ -165,6 +188,13 @@ export default function ValueReturnedView({ data, finance = null }: { data: Valu
             ))}
           </div>
         </section>
+    </>
+  );
+}
+
+export function VrDesk({ data, finance = null }: { data: ValueReturnedData; finance?: FinanceVR | null }) {
+  return (
+    <>
         <div className="layout mt-[22px]">
           <div className="desktop">
             <DecisionDesk />
@@ -174,10 +204,25 @@ export default function ValueReturnedView({ data, finance = null }: { data: Valu
           </div>
           <Travel />
         </div>
-        <Evidence />
-        <Corrections />
-        <footer className="quiet">Private review only. No report, meeting, booking, approval or team score is produced by this page.</footer>
-      </div>
-    </div>
+    </>
+  );
+}
+
+export default function ValueReturnedView({ data, finance = null }: { data: ValueReturnedData; finance?: FinanceVR | null }) {
+  return (
+    <VrShell>
+      <VrHero data={data} />
+      <Gate />
+      <VrConnections data={data} />
+      <Operations data={data} />
+      <Hr />
+      <Commercial data={data} />
+      <Meetings data={data} />
+      <VrBetterment />
+      <VrDesk data={data} finance={finance} />
+      <Evidence />
+      <Corrections />
+      <footer className="quiet">Private review only. No report, meeting, booking, approval or team score is produced by this page.</footer>
+    </VrShell>
   );
 }

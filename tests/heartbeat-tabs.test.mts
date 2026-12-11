@@ -10,5 +10,7 @@ test("missing or unknown falls back to overview", () => {
 test("qbo=connected opens finance unless a valid tab is given", () => {
   assert.equal(parseHeartbeatTab(null, "connected"), "finance");
   assert.equal(parseHeartbeatTab("evidence", "connected"), "evidence");
-  assert.equal(parseHeartbeatTab(null, "error"), "overview");
+  assert.equal(parseHeartbeatTab(null, "error"), "finance");
+  assert.equal(parseHeartbeatTab(null, "other"), "overview");
+  assert.equal(parseHeartbeatTab("sales"), "sales");
 });
