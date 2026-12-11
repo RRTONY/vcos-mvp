@@ -131,7 +131,7 @@ export default function Topbar() {
         }}
       />
       {/* Brand */}
-      <div className="flex items-center gap-3 min-w-0 overflow-hidden">
+      <div className="flex items-center gap-3 min-w-0 overflow-hidden max-sm:[&_a:not([aria-current])]:hidden max-sm:[&_a[aria-current=page]]:text-base">
         <BrandMark />
         <WorkspaceSwitch />
       </div>
@@ -159,6 +159,7 @@ export default function Topbar() {
           disabled={refreshing}
           className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-[10px] border border-white/30 bg-white/10 text-sm font-semibold text-white hover:bg-white/20 transition-colors disabled:opacity-40"
           title="Refresh all data"
+          aria-label="Refresh all data"
         >
           <FiRefreshCw
             className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
@@ -181,7 +182,7 @@ export default function Topbar() {
             </div>
             <a
               href="/account/password"
-              className="px-2 sm:px-3 py-1.5 rounded-[10px] border border-white/30 bg-white/10 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
+              className="max-sm:hidden px-2 sm:px-3 py-1.5 rounded-[10px] border border-white/30 bg-white/10 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
             >
               Password
             </a>
