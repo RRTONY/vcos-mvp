@@ -18,7 +18,7 @@ export default function UnsignedContracts({ state }: { state: ContractsState }) 
     <div className="mb-4">
       <HeartbeatCard title="Unsigned contracts" pill={<span className="pill slate">{state.rows.length} open</span>}>
         {state.rows.length === 0 ? (
-          <p className="text-sm text-ink3">No unsigned contracts.</p>
+          <p className="text-sm text-ink3">No unsigned contracts right now.</p>
         ) : (
           <ul className="text-sm text-ink flex flex-col gap-2">
             {state.rows.map((r) => (
