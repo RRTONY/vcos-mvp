@@ -40,15 +40,15 @@ export default function ValueReturnedView({ data, finance = null }: { data: Valu
         <header>
           <div>
             <svg className="crest" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M7 20h8l3-7 4 15 3-8h8" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-            <strong>Value Returned</strong>
+            <strong>Heartbeat</strong>
             <nav aria-label="Sections">{NAV.map(([id, l]) => <a key={id} href={`#${id}`}>{l}</a>)}</nav>
           </div>
         </header>
         <div className="flag">OWNER-ONLY PREVIEW · NOT A GENERATED REPORT</div>
         <section className="hero ux-hero">
           <div>
-            <p className="eyebrow">CEO Command Centre · cross-system evidence</p>
-            <h1>Value Returned</h1>
+            <p className="eyebrow">Heartbeat · cross-system evidence</p>
+            <h2>Time returned for selling</h2>
             <p>Sam’s measure is time handed back for selling, not problems spotted. Show the proof before we count it.</p>
             <div className="kpirow">
               {[

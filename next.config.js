@@ -36,8 +36,12 @@ const nextConfig = {
         destination: `/command-centre/${slug}`,
         permanent: true,
       })),
-      { source: '/briefing', destination: '/command-centre/overview', permanent: true },
-      { source: '/meeting-prep', destination: '/command-centre/overview', permanent: false },
+      { source: '/briefing', destination: '/heartbeat', permanent: true },
+      { source: '/meeting-prep', destination: '/heartbeat', permanent: false },
+      // Heartbeat is the landing page (M35): the Command Centre and Value Returned live inside it.
+      { source: '/command-centre', destination: '/heartbeat', permanent: false },
+      { source: '/command-centre/:path*', destination: '/heartbeat', permanent: false },
+      { source: '/value-returned', destination: '/heartbeat', permanent: false },
       { source: '/workload', destination: '/team?tab=people', permanent: false },
       { source: '/openloops', destination: '/team?tab=people', permanent: false },
     ]

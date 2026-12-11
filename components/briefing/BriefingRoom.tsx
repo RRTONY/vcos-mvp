@@ -138,13 +138,13 @@ export default function BriefingRoom({
               </>
             ) : !meeting ? (
               <>
-                <div className="eyebrow">CEO Command Centre</div>
+                <div className="eyebrow">Heartbeat</div>
                 <h1 className="mt-2">No meeting record yet</h1>
                 <p className="hero-meta mt-3">The next record appears here on Wednesday and Friday.</p>
               </>
             ) : (
               <>
-                <div className="eyebrow">CEO Command Centre · {meeting.kind || "Team meeting"} record</div>
+                <div className="eyebrow">Heartbeat · {meeting.kind || "Team meeting"} record</div>
                 <h1 className="mt-2">
                   {meeting.title || fmtDay(meeting.date)}
                   <small className="text-[0.5em] font-semibold text-on-navy-dim ml-3 whitespace-nowrap">{fmtDay(meeting.date)}</small>
@@ -205,7 +205,7 @@ export default function BriefingRoom({
         </div>
       </section>
 
-      {data.error && <div className="alert alert-red">Could not load the Command Centre: {data.error}</div>}
+      {data.error && <div className="alert alert-red">Could not load Heartbeat: {data.error}</div>}
 
       <div className="pt-6">
         {tab === "overview" && <CommandCentre data={data} diff={diff} edit={edit} onOpenEntry={openEntry} goTab={goTab} />}

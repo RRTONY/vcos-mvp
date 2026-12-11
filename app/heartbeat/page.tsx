@@ -12,6 +12,9 @@ import { TOKEN_SOURCE } from "@/lib/heartbeat/qbo-client";
 import { QBO_MESSAGES, qboMessage } from "@/lib/heartbeat/qbo-connect";
 import { canSeeHeartbeat } from "@/lib/heartbeat/access";
 import { connectedBanner } from "@/lib/heartbeat/finance";
+import UnsignedContracts from "@/components/heartbeat/UnsignedContracts";
+import ValueReturnedSection from "@/components/heartbeat/ValueReturnedSection";
+import { readContracts } from "@/lib/heartbeat/contracts";
 import { readHeartbeat } from "@/lib/heartbeat/read";
 
 export const dynamic = "force-dynamic";
@@ -38,6 +41,7 @@ export default async function HeartbeatPage({ searchParams }: { searchParams?: {
       if (!label) label = "Reconnect";
     }
   }
+  const contracts = await readContracts();
   const card = (key: string) => view.cards.find((c) => c.key === key)!;
 
   return (
@@ -47,6 +51,7 @@ export default async function HeartbeatPage({ searchParams }: { searchParams?: {
         Finance at a glance. Read only from QuickBooks. A figure stays blank until it has been synced.
       </p>
       {isOwner && (label || message) && <ConnectQuickBooks label={label} message={message} isError={isError} />}
+      <UnsignedContracts state={contracts} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <SoftwareSpendCard metric={card("software").metric} detail={card("software").detail} />
         <CashCard metric={card("cash").metric} />
@@ -57,6 +62,7 @@ export default async function HeartbeatPage({ searchParams }: { searchParams?: {
           <PlaceholderCard key={p.key} title={p.title} source={p.source} />
         ))}
       </div>
+      <ValueReturnedSection />
     </div>
   );
 }

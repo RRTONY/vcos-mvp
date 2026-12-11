@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRefresh } from "@/components/RefreshContext";
 import { ShareSlackButton } from "@/components/ShareButtons";
 import type { Task, ClickUpData, WebWorkMember } from "@/lib/types";
@@ -267,7 +268,12 @@ export default function DashboardPage() {
   }, []);
   const { refreshKey, freshClickUp, liveClickUp } = useRefresh();
   const prevKey = useRef(refreshKey);
-  const { isAdmin, me } = useMe();
+  const { isAdmin, me, canSeeHeartbeat } = useMe();
+  const router = useRouter();
+  // Heartbeat is the landing page for whoever may see it (M35); others keep this dashboard.
+  useEffect(() => {
+    if (canSeeHeartbeat) router.replace("/heartbeat");
+  }, [canSeeHeartbeat, router]);
   const [selectedMonday, setSelectedMonday] = useState<Date>(() =>
     getMostRecentMonday(new Date()),
   );
@@ -616,7 +622,7 @@ export default function DashboardPage() {
 
   const quickLinks = [
     { href: "/submit", t: "Submit my weekly report", s: "Due end of day Friday" },
-    { href: "/command-centre/overview", t: "Open the Command Centre", s: "Monday and Thursday team meeting" },
+    { href: "/heartbeat", t: "Open Heartbeat", s: "Monday and Thursday team meeting" },
     { href: "/chatbot", t: "Ask VCoS-AI", s: "Find anything or build a report from live data" },
     { href: "/team", t: "Team overview", s: "Reports, hours, people and decisions" },
   ];
@@ -715,7 +721,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* CEO Command Centre (Darryl's handoff, phase 3): shown to everyone */}
+      {/* CEO Heartbeat (Darryl's handoff, phase 3): shown to everyone */}
       <div className="mb-6">
         <CeoCommandCentre />
       </div>
@@ -822,7 +828,7 @@ export default function DashboardPage() {
           })}
         </div>
 
-      {/* Task breakdown (Company goals moved to Command Centre > Overview) */}
+      {/* Task breakdown (Company goals moved to Heartbeat) */}
       <div className="grid gap-5 lg:grid-cols-2 items-start mb-8">
         <section className="panel">
           <h2 className="panel-title">

@@ -12,7 +12,7 @@ import "@/components/value-returned/value-returned.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Value Returned · VCoS",
+  title: "Heartbeat · VCoS",
   robots: { index: false, follow: false, noarchive: true },
 };
 

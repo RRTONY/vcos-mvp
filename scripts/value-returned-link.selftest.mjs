@@ -56,7 +56,7 @@ const Nav = fs.readFileSync(path.join(root, "components/NavTabs.tsx"), "utf8");
 
 await ok("header link: shown for admin/owner, points at /value-returned, hidden for member", () => {
   const html = h(Link, { isAdmin: true });
-  assert.ok(html.includes('href="/value-returned"') && html.includes('aria-label="Value Returned"'));
+  assert.ok(html.includes('href="/heartbeat"') && html.includes('aria-label="Heartbeat"'));
   assert.ok(!html.includes("_blank"));
   assert.equal(h(Link, { isAdmin: false }), "");
 });
@@ -71,7 +71,7 @@ await ok("Heartbeat is a nav tab only (no header button); gated by the heartbeat
 
 await ok("nav tab is in the admin-only list", () => {
   const admin = Nav.slice(Nav.indexOf("const ADMIN_TABS"), Nav.indexOf("];", Nav.indexOf("const ADMIN_TABS")));
-  assert.ok(admin.includes('"/value-returned"'));
+  assert.ok(admin.includes('"/heartbeat"'));
   assert.ok(!Nav.slice(Nav.indexOf("const TABS"), Nav.indexOf("const ADMIN_TABS")).includes("value-returned"));
 });
 
