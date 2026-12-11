@@ -65,7 +65,8 @@
 .vr .element h3{margin:0;line-height:1.2}
 .vr .elem-result{font:700 1.34rem/1.1 Georgia,serif;color:var(--ink);margin:10px 0}
 .vr .target-track{height:10px;margin:8px 3px 11px 0;background:repeating-linear-gradient(135deg,transparent,transparent 4px,#26323a20 4px,#26323a20 6px);border:1px solid #2723294f;position:relative;border-radius:10px}
-.vr .target-track>span{position:absolute;left:var(--target);top:-4px;width:2px;height:16px;background:var(--el);border-radius:1px}
+.vr .t25>span{left:25%}.vr .t90>span{left:90%}.vr .t100>span{left:100%}
+.vr .target-track>span{position:absolute;top:-4px;width:2px;height:16px;background:var(--el);border-radius:1px}
 .vr .elem-target{display:flex;justify-content:space-between;gap:5px;font-size:.78rem;font-weight:680;color:#554e5c}
 .vr .elem-target b{color:var(--el);white-space:nowrap}
 .vr .element a{display:inline-flex;align-items:center;min-height:44px;font-size:.83rem;font-weight:700}

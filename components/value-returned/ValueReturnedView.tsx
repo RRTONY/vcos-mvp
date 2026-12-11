@@ -37,7 +37,7 @@ export default function ValueReturnedView({ data, finance = null }: { data: Valu
   return (
     <div className="vr">
       <div className="vr-wrap">
-        <header>
+        <header className="hidden">
           <div>
             <svg className="crest" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M7 20h8l3-7 4 15 3-8h8" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
             <strong>Heartbeat</strong>
@@ -48,7 +48,7 @@ export default function ValueReturnedView({ data, finance = null }: { data: Valu
         <section className="hero ux-hero">
           <div>
             <p className="eyebrow">Heartbeat · cross-system evidence</p>
-            <h2 className="!text-[clamp(2.4rem,5.3vw,5rem)] !leading-[.99] !tracking-[-.04em] !text-[var(--v)]">Time returned for selling</h2>
+            <h2 className="font-display text-2xl font-extrabold">Time returned for selling</h2>
             <p>Sam’s measure is time handed back for selling, not problems spotted. Show the proof before we count it.</p>
             <div className="kpirow">
               {[
@@ -91,7 +91,7 @@ export default function ValueReturnedView({ data, finance = null }: { data: Valu
                 </div>
               );
             })}
-            <p className="quiet" style={{ marginTop: 11 }}>Traffic is not conversion or company health. No comparison is scored.</p>
+            <p className="quiet mt-[11px]">Traffic is not conversion or company health. No comparison is scored.</p>
           </aside>
         </section>
 
@@ -171,14 +171,14 @@ export default function ValueReturnedView({ data, finance = null }: { data: Valu
                   <div><p className="eyebrow">{e.eyebrow}</p><h3>{e.h}</h3></div>
                 </div>
                 <div className="elem-result">Not measured</div>
-                <div className="target-track" style={{ ["--target" as string]: e.tv }} aria-hidden="true"><span /></div>
+                <div className={`target-track t${parseInt(e.tv, 10)}`} aria-hidden="true"><span /></div>
                 <p className="elem-target">Proposed target <b>{e.t}</b></p>
                 <p className="quiet">{e.q}</p>
               </article>
             ))}
           </div>
         </section>
-        <div className="layout" style={{ marginTop: 22 }}>
+        <div className="layout mt-[22px]">
           <div className="desktop">
             <DecisionDesk />
             <Growth data={data} />

@@ -19,7 +19,7 @@ export default async function ValueReturnedSection() {
     ? financeForViewer(true, { spend: hb.cards.find((c) => c.key === "software")!.metric, months: hb.software?.months ?? null, topVendors: hb.software?.topVendors ?? [] })
     : null;
   return (
-    <div className="mt-8">
+    <div className="mt-4">
       <ValueReturnedView data={data} finance={finance} />
     </div>
   );

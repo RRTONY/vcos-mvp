@@ -20,9 +20,9 @@ export default function UnsignedContracts({ state }: { state: ContractsState }) 
         {state.rows.length === 0 ? (
           <p className="text-sm text-ink3">No unsigned contracts.</p>
         ) : (
-          <ul className="text-sm text-ink">
+          <ul className="text-sm text-ink flex flex-col gap-2">
             {state.rows.map((r) => (
-              <li key={r.id}>{r.name} · sent {r.sentOn} · {r.owner}</li>
+              <li key={r.id} className="break-words">{r.name} · sent {r.sentOn} · {r.owner}</li>
             ))}
           </ul>
         )}
