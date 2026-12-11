@@ -12,6 +12,7 @@ import { TOKEN_SOURCE } from "@/lib/heartbeat/qbo-client";
 import { QBO_MESSAGES, qboMessage } from "@/lib/heartbeat/qbo-connect";
 import { canSeeHeartbeat } from "@/lib/heartbeat/access";
 import { connectedBanner } from "@/lib/heartbeat/finance";
+import HeartbeatTabs from "@/components/heartbeat/HeartbeatTabs";
 import UnsignedContracts from "@/components/heartbeat/UnsignedContracts";
 import ValueReturnedSection from "@/components/heartbeat/ValueReturnedSection";
 import { readContracts } from "@/lib/heartbeat/contracts";
@@ -50,19 +51,27 @@ export default async function HeartbeatPage({ searchParams }: { searchParams?: {
       <p className="text-sm text-ink3 mt-1 mb-5">
         Finance at a glance. Read only from QuickBooks. A figure stays blank until it has been synced.
       </p>
-      {isOwner && (label || message) && <ConnectQuickBooks label={label} message={message} isError={isError} />}
-      <UnsignedContracts state={contracts} />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <SoftwareSpendCard metric={card("software").metric} detail={card("software").detail} />
-        <CashCard metric={card("cash").metric} />
-        <PnlCard metric={card("pl").metric} />
-        <ReceivablesCard metric={card("ar").metric} />
-        <PayablesCard metric={card("ap").metric} />
-        {view.placeholders.map((p) => (
-          <PlaceholderCard key={p.key} title={p.title} source={p.source} />
-        ))}
-      </div>
-      <ValueReturnedSection />
+      <HeartbeatTabs
+        panels={{
+          overview: <UnsignedContracts state={contracts} />,
+          finance: (
+            <>
+              {isOwner && (label || message) && <ConnectQuickBooks label={label} message={message} isError={isError} />}
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <SoftwareSpendCard metric={card("software").metric} detail={card("software").detail} />
+                <CashCard metric={card("cash").metric} />
+                <PnlCard metric={card("pl").metric} />
+                <ReceivablesCard metric={card("ar").metric} />
+                <PayablesCard metric={card("ap").metric} />
+                {view.placeholders.map((p) => (
+                  <PlaceholderCard key={p.key} title={p.title} source={p.source} />
+                ))}
+              </div>
+            </>
+          ),
+          evidence: <ValueReturnedSection />,
+        }}
+      />
     </div>
   );
 }
