@@ -48,7 +48,7 @@ export default function ValueReturnedView({ data, finance = null }: { data: Valu
         <section className="hero ux-hero">
           <div>
             <p className="eyebrow">Heartbeat · cross-system evidence</p>
-            <h2>Time returned for selling</h2>
+            <h2 className="!text-[clamp(2.4rem,5.3vw,5rem)] !leading-[.99] !tracking-[-.04em] !text-[var(--v)]">Time returned for selling</h2>
             <p>Sam’s measure is time handed back for selling, not problems spotted. Show the proof before we count it.</p>
             <div className="kpirow">
               {[

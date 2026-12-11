@@ -16,7 +16,6 @@ const TABS = [
 ];
 
 const ADMIN_TABS = [
-  { label: "Heartbeat", href: "/heartbeat" },
   { label: "Team & Users", href: "/settings/people" },
 ];
 

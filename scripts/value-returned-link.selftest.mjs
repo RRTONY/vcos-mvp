@@ -71,7 +71,7 @@ await ok("Heartbeat is a nav tab only (no header button); gated by the heartbeat
 
 await ok("nav tab is in the admin-only list", () => {
   const admin = Nav.slice(Nav.indexOf("const ADMIN_TABS"), Nav.indexOf("];", Nav.indexOf("const ADMIN_TABS")));
-  assert.ok(admin.includes('"/heartbeat"'));
+  assert.ok(!admin.includes("value-returned") && !admin.includes('"/heartbeat"'), "one Heartbeat tab only (the gated one)");
   assert.ok(!Nav.slice(Nav.indexOf("const TABS"), Nav.indexOf("const ADMIN_TABS")).includes("value-returned"));
 });
 
