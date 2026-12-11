@@ -48,17 +48,14 @@ const h = (C, props) => renderToStaticMarkup(React.createElement(C, props));
 let n = 0;
 const ok = async (name, fn) => (await fn(), n++, console.log("ok -", name));
 
-const Link = require(path.join(root, "components/ValueReturnedLink.tsx")).default;
 const VR = require(path.join(root, "lib/value-returned.ts"));
 const View = require(path.join(root, "components/value-returned/ValueReturnedView.tsx")).default;
 const C = require(path.join(root, "lib/constants.ts"));
 const Nav = fs.readFileSync(path.join(root, "components/NavTabs.tsx"), "utf8");
 
-await ok("header link: shown for admin/owner, points at /value-returned, hidden for member", () => {
-  const html = h(Link, { isAdmin: true });
-  assert.ok(html.includes('href="/heartbeat"') && html.includes('aria-label="Heartbeat"'));
-  assert.ok(!html.includes("_blank"));
-  assert.equal(h(Link, { isAdmin: false }), "");
+await ok("no header button: Topbar has no Heartbeat or Value Returned link", () => {
+  assert.ok(!fs.existsSync(path.join(root, "components/ValueReturnedLink.tsx")));
+  assert.ok(!fs.readFileSync(path.join(root, "components/Topbar.tsx"), "utf8").includes("ValueReturnedLink"));
 });
 
 await ok("Heartbeat is a nav tab only (no header button); gated by the heartbeat flag", () => {
