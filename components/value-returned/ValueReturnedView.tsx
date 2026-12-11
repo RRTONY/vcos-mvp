@@ -8,12 +8,6 @@ import { Commercial, Corrections, DecisionDesk, Evidence, Finance, Gate, Growth,
 // Scoped to the .vr wrapper (value-returned.css, imported by the page) so the
 // rest of VCoS is unchanged. Look and section order follow Tony's owner-only preview.
 
-const NAV: [string, string][] = [
-  ["connections", "Connections"], ["operations", "Operations"], ["hr", "HR / Gusto"], ["commercial", "Sales / BD"],
-  ["meetings", "Meetings"], ["betterment", "Betterment"], ["decision", "Decisions"], ["growth", "Digital Estate Pulse"],
-  ["finance", "Finance"], ["team", "GemMarks"], ["travel", "Travel"], ["evidence", "Evidence"], ["corrections", "Corrections"],
-];
-
 const ELEMENTS = [
   { k: "earth", eyebrow: "Earth · Stability", h: "Close risk with proof", t: "90%", tv: "90%", q: "Eligible closures with a passing recheck and an evidence link.",
     svg: <><path d="M4 37 19 13l9 12 7-8 9 20z" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m14 22 5 4 5-4m-9 16h25" fill="none" stroke="currentColor" strokeWidth="1.5" /></> },
@@ -37,13 +31,6 @@ export default function ValueReturnedView({ data, finance = null }: { data: Valu
   return (
     <div className="vr">
       <div className="vr-wrap">
-        <header className="hidden">
-          <div>
-            <svg className="crest" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M7 20h8l3-7 4 15 3-8h8" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-            <strong>Heartbeat</strong>
-            <nav aria-label="Sections">{NAV.map(([id, l]) => <a key={id} href={`#${id}`}>{l}</a>)}</nav>
-          </div>
-        </header>
         <div className="flag">OWNER-ONLY PREVIEW · NOT A GENERATED REPORT</div>
         <section className="hero ux-hero">
           <div>
