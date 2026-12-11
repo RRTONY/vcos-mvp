@@ -131,7 +131,7 @@ export default function Topbar() {
         }}
       />
       {/* Brand */}
-      <div className="flex items-center gap-3 min-w-0 overflow-hidden max-sm:[&_a:not([aria-current])]:hidden max-sm:[&_a[aria-current=page]]:text-base">
+      <div className="flex items-center gap-3 min-w-0 overflow-hidden max-sm:[&_a:not([aria-current])]:hidden max-sm:[&_a[aria-current=page]]:text-[14px] max-sm:[&_a[aria-current=page]]:whitespace-normal">
         <BrandMark />
         <WorkspaceSwitch />
       </div>
@@ -171,7 +171,7 @@ export default function Topbar() {
 
         {/* User + Sign out */}
         {me && (
-          <div className="flex items-center gap-2 pl-2 sm:pl-3 border-l border-white/20">
+          <div className="flex items-center gap-1 sm:gap-2 pl-2 sm:pl-3 border-l border-white/20">
             <div className="hidden sm:flex flex-col items-end leading-tight">
               <span className="text-sm font-semibold text-white">
                 {me.username}
@@ -182,13 +182,13 @@ export default function Topbar() {
             </div>
             <a
               href="/account/password"
-              className="max-sm:hidden px-2 sm:px-3 py-1.5 rounded-[10px] border border-white/30 bg-white/10 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
+              className="px-1.5 sm:px-3 py-1.5 rounded-[10px] border border-white/30 bg-white/10 text-xs sm:text-sm font-semibold text-white hover:bg-white/20 transition-colors"
             >
               Password
             </a>
             <button
               onClick={handleLogout}
-              className="px-2 sm:px-3 py-1.5 rounded-[10px] border border-white/30 bg-white/10 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
+              className="px-1.5 sm:px-3 py-1.5 rounded-[10px] border border-white/30 bg-white/10 text-xs sm:text-sm font-semibold text-white hover:bg-white/20 transition-colors"
             >
               Sign out
             </button>
