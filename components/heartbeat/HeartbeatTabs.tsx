@@ -9,7 +9,10 @@ export default function HeartbeatTabs({ panels }: { panels: Record<HeartbeatTabI
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const active = parseHeartbeatTab(params.get("tab"), params.get("qbo"));
+  // A tab whose panel is empty for this viewer (e.g. non-managers) is not shown.
+  const tabs = HEARTBEAT_TABS.filter((t) => panels[t.id] != null);
+  const parsed = parseHeartbeatTab(params.get("tab"), params.get("qbo"));
+  const active = tabs.some((t) => t.id === parsed) ? parsed : "overview";
 
   function change(id: HeartbeatTabId) {
     const next = new URLSearchParams(params.toString());
@@ -19,7 +22,7 @@ export default function HeartbeatTabs({ panels }: { panels: Record<HeartbeatTabI
 
   return (
     <>
-      <TabBar tabs={HEARTBEAT_TABS} active={active} onChange={change} />
+      <TabBar tabs={tabs} active={active} onChange={change} />
       <div className="pt-4">{panels[active]}</div>
     </>
   );

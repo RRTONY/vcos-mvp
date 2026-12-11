@@ -23,10 +23,10 @@ export async function loadValueReturnedPanels(): Promise<VrPanels | null> {
     : null;
   const wrap = (n: React.ReactNode) => <div className="mt-4"><VrShell flag={false}>{n}</VrShell></div>;
   return {
-    finance: wrap(<div className="layout"><div className="desktop"><Finance finance={finance} /></div></div>),
+    finance: wrap(<Finance finance={finance} />),
     operations: wrap(<><Operations data={data} /><Meetings data={data} /></>),
-    team: wrap(<><Hr /><div className="layout"><div className="desktop"><Team /></div><Travel /></div></>),
-    sales: wrap(<><Commercial data={data} /><div className="layout"><div className="desktop"><DecisionDesk /><Growth data={data} /></div></div></>),
+    team: wrap(<><Hr /><div className="layout mt-[22px]"><div className="desktop"><Team /></div><Travel /></div></>),
+    sales: wrap(<><Commercial data={data} /><DecisionDesk /><Growth data={data} /></>),
     evidence: wrap(
       <>
         <div className="flag">OWNER-ONLY PREVIEW · NOT A GENERATED REPORT</div>
